@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{trainer.profile.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: trainerNav('profile')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{trainer.profile.title}">Заголовок</h1>
+        <p th:text="#{trainer.profile.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row"><div class="col-lg-7">
+        <div class="ab-card mb-3">
+            <h2 class="h5" th:text="#{trainer.photo.title}">Фото профиля</h2>
+            <div class="d-flex gap-3 align-items-center flex-wrap">
+                <div class="avatar lg">
+                    <img th:if="${hasPhoto}" th:src="@{/trainers/{id}/photo(id=${profileId},v=${photoVersion})}" alt="">
+                    <span th:unless="${hasPhoto}" th:text="#{trainer.photo.none}">Нет фото</span>
+                </div>
+                <div>
+                    <form method="post" th:action="@{/trainer/profile/photo}" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap">
+                        <input class="form-control" type="file" name="photo" accept="image/jpeg,image/png" required th:attr="aria-label=#{trainer.photo.title}">
+                        <button class="btn btn-peach" type="submit" th:text="#{trainer.photo.upload}">Загрузить</button>
+                    </form>
+                    <div class="form-hint mt-1" th:text="#{trainer.photo.hint}">JPG или PNG, до 2 МБ</div>
+                    <form method="post" th:if="${hasPhoto}" th:action="@{/trainer/profile/photo/delete}" class="mt-2">
+                        <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{trainer.photo.remove}">Удалить фото</button></form>
+                </div>
+            </div>
+        </div>
+        <div class="ab-card">
+            <form method="post" th:action="@{/trainer/profile}" th:object="${form}" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="specialization" th:text="#{trainer.specialization}">Специализация</label>
+                    <input class="form-control" id="specialization" maxlength="150" th:field="*{specialization}"><div class="field-error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="experienceYears" th:text="#{trainer.experienceYears}">Стаж, лет</label>
+                    <input type="number" min="0" max="60" class="form-control" id="experienceYears" th:field="*{experienceYears}"><div class="field-error" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="about" th:text="#{trainer.about}">О себе</label>
+                    <textarea class="form-control" rows="5" id="about" th:field="*{about}"></textarea><div class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="certificates" th:text="#{trainer.certificates}">Сертификаты</label>
+                    <input class="form-control" id="certificates" maxlength="500" th:field="*{certificates}">
+                    <div class="form-hint" th:text="#{trainer.certificates.hint}">Через точку с запятой</div><div class="field-error" th:if="${#fields.hasErrors('certificates')}" th:errors="*{certificates}">Ошибка</div></div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-peach" type="submit" th:text="#{admin.form.save}">Сохранить</button>
+                    <a class="btn btn-outline-ink" th:href="@{/trainers/{id}(id=${profileId})}" th:text="#{trainer.publicPage}">Публичная страница</a>
+                </div>
+            </form>
+        </div></div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{trainer.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: trainerNav('home')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{trainer.title}">Заголовок</h1>
+        <p th:text="#{trainer.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-4">
+            <div class="col-lg-5"><div class="ab-card">
+                <h2 class="h5" th:text="${profile.user.fullName}">Имя</h2>
+                <p class="mb-1"><strong th:text="${profile.specialization}">Специализация</strong></p>
+                <p class="text-muted small" th:text="#{trainer.experience(${profile.experienceYears})}">Стаж</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-peach btn-sm" th:href="@{/trainer/profile}" th:text="#{trainer.nav.profile}">Профиль</a>
+                    <a class="btn btn-outline-ink btn-sm" th:href="@{/trainers/{id}(id=${profile.id})}" th:text="#{trainer.publicPage}">Публичная страница</a>
+                </div>
+            </div></div>
+
+            <div class="col-lg-7"><div class="ab-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0" th:text="#{trainer.upcoming}">Ближайшие занятия</h2>
+                    <a class="btn btn-sm btn-peach" th:href="@{/trainer/sessions/new}" th:text="#{cabinet.sessions.new}">Новое занятие</a>
+                </div>
+                <div class="summary-line" th:each="s : ${sessions}">
+                    <span><strong th:text="${s.dateLabel}">Пт</strong> <span th:text="${s.timeLabel}">18:00</span> · <span th:text="${s.typeName}">Йога</span>
+                        <span class="status-pill status-CANCELLED" th:if="${s.cancelled}" th:text="#{cabinet.cancelled}">Отменено</span></span>
+                    <span class="text-muted" th:text="${s.booked} + ' / ' + ${s.capacity}">3 / 15</span>
+                </div>
+                <p class="text-muted mb-0" th:if="${sessions.isEmpty()}" th:text="#{admin.empty}">Пусто</p>
+                <a class="small d-inline-block mt-2" th:href="@{/trainer/sessions}" th:text="#{trainer.allSessions}">Все занятия</a>
+            </div></div>
+            <div class="col-lg-5"><div class="ab-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0" th:text="#{trainer.nav.requests}">Персональные</h2>
+                    <a class="small" th:href="@{/trainer/requests}" th:text="#{client.all}">Все</a>
+                </div>
+                <a class="stat mb-2" th:href="@{/trainer/requests}">
+                    <div class="n" th:text="${newRequests}">0</div><div class="l" th:text="#{trainer.requests.newCount}">новых запросов</div></a>
+                <div class="summary-line" th:each="r : ${planned}" th:if="${rStat.index < 3}">
+                    <span><strong th:text="${r.dateLabel}">Пт</strong> <span th:text="${r.timeLabel}">15:00</span></span>
+                    <span th:text="${r.clientName}">Клиент</span>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
