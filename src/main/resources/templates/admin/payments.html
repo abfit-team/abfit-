@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.payments.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('payments')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.payments.title}">Платежи</h1>
+        <p th:text="#{admin.payments.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <form class="row g-2 mb-3" method="get" th:action="@{/admin/payments}">
+            <div class="col-12 col-md-4"><input class="form-control" type="search" name="q" th:value="${q}" th:placeholder="#{admin.payments.search}"></div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="status" th:attr="aria-label=#{payment.statusCol}">
+                    <option value="" th:text="#{admin.filter.anyState}">Любой статус</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:selected="${s.name() == status}" th:text="#{|payment.status.${s}|}">Статус</option>
+                </select></div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="kind" th:attr="aria-label=#{admin.payments.kind}">
+                    <option value="" th:text="#{admin.payments.kind.any}">Любой вид</option>
+                    <option value="MEMBERSHIP" th:selected="${kind == 'MEMBERSHIP'}" th:text="#{admin.payments.kind.MEMBERSHIP}">Абонемент</option>
+                    <option value="PERSONAL" th:selected="${kind == 'PERSONAL'}" th:text="#{admin.payments.kind.PERSONAL}">Персональная</option>
+                </select></div>
+            <div class="col-6 col-md-2"><input class="form-control" type="date" name="from" th:value="${from}" th:attr="aria-label=#{admin.f.from}"></div>
+            <div class="col-6 col-md-2"><input class="form-control" type="date" name="to" th:value="${to}" th:attr="aria-label=#{admin.f.to}"></div>
+            <div class="col-12 col-md-auto d-flex align-items-center">
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="manual" name="manual" value="1" th:checked="${manual == '1'}">
+                    <label class="form-check-label" for="manual" th:text="#{admin.payments.manualOnly}">Только возврат вручную</label></div></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.users.find}">Найти</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{/admin/payments}" th:text="#{admin.filter.reset}">Сбросить</a></div>
+        </form>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr>
+                <th th:text="#{admin.payments.col.created}">Создан</th><th th:text="#{admin.payments.col.client}">Клиент</th>
+                <th th:text="#{admin.payments.col.what}">За что</th><th th:text="#{admin.payments.col.amount}">Сумма</th>
+                <th th:text="#{payment.statusCol}">Статус</th><th th:text="#{admin.payments.col.dates}">Оплата / возврат</th></tr></thead>
+            <tbody>
+                <tr th:each="p : ${items.content}">
+                    <td th:text="${p.createdLabel}">01.12.2026 10:00</td>
+                    <td><strong th:text="${p.clientName}">Клиент</strong><div class="small text-muted" th:text="${p.clientEmail}">email</div></td>
+                    <td><span th:text="${p.description}">Описание</span>
+                        <div class="small text-muted" th:text="${p.personal} ? #{admin.payments.kind.PERSONAL} : #{admin.payments.kind.MEMBERSHIP}">Вид</div></td>
+                    <td><strong th:text="${#numbers.formatDecimal(p.amount, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">1 500 сом</strong>
+                        <div class="small text-muted" th:if="${p.discountPercent > 0}" th:text="#{admin.payments.discount(${p.discountPercent})}">скидка</div></td>
+                    <td><span class="status-pill" th:classappend="'status-' + ${p.status}" th:text="#{|payment.status.${p.status}|}">Оплачен</span>
+                        <div class="small text-danger" th:if="${p.manualRefund}" th:text="#{admin.payments.manualRefund}">Возврат вручную</div></td>
+                    <td class="small"><div th:if="${p.paidLabel != null}" th:text="#{admin.payments.paidAt(${p.paidLabel})}">Оплачен</div>
+                        <div th:if="${p.refundedLabel != null}" th:text="#{admin.payments.refundedAt(${p.refundedLabel})}">Возврат</div>
+                        <span th:if="${p.paidLabel == null and p.refundedLabel == null}">—</span></td>
+                </tr>
+                <tr th:if="${items.empty}"><td colspan="6" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${items.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}" th:classappend="${i == items.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/payments(q=${q},status=${status},kind=${kind},from=${from},to=${to},manual=${manual},page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
