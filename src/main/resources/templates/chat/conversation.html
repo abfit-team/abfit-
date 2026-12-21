@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${chat.otherName})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<th:block sec:authorize="hasRole('CLIENT')"><div th:replace="~{fragments-cabinet :: clientNav('chat')}"></div></th:block>
+<th:block sec:authorize="hasRole('TRAINER')"><div th:replace="~{fragments-cabinet :: trainerNav('chat')}"></div></th:block>
+<main class="section">
+    <div class="container">
+        <div class="row justify-content-center"><div class="col-lg-9">
+            <a class="small fw-bold" th:href="@{/chat}"><i class="bi bi-arrow-left"></i> <span th:text="#{chat.all}">Все диалоги</span></a>
+            <div th:replace="~{fragments :: flash}"></div>
+
+            <div class="chat-box mt-3">
+                <div class="chat-head">
+                    <div class="avatar sm" th:text="${chat.initials}">АБ</div>
+                    <div class="flex-grow-1">
+                        <strong th:text="${chat.otherName}">Имя</strong>
+                        <div class="small text-muted" th:if="${chat.subtitle != null}" th:text="${chat.subtitle}">Специализация</div>
+                    </div>
+                    <a class="btn btn-sm btn-outline-ink" th:if="${chat.viewerIsClient}"
+                       th:href="@{/trainers/{id}(id=${chat.trainerProfileId})}" th:text="#{chat.trainerPage}">Профиль тренера</a>
+                    <a class="btn btn-sm btn-peach" th:if="${chat.viewerIsClient}"
+                       th:href="@{/trainers/{id}/request(id=${chat.trainerProfileId})}" th:text="#{trainer.requestPersonal}">Запросить тренировку</a>
+                </div>
+
+                <div class="chat-messages">
+                    <div class="text-center mb-2" th:if="${chat.hasOlder}">
+                        <a class="btn btn-sm btn-soft" th:href="@{/chat/{id}(id=${chat.id},page=${chat.page + 1})}" th:text="#{chat.older}">Ранние сообщения</a>
+                    </div>
+                    <div class="text-center mb-2" th:if="${chat.page > 0}">
+                        <a class="small" th:href="@{/chat/{id}(id=${chat.id})}" th:text="#{chat.newest}">К новым сообщениям</a>
+                    </div>
+                    <p class="text-muted text-center my-4" th:if="${chat.messages.isEmpty()}" th:text="#{chat.noMessages}">Сообщений пока нет.</p>
+
+                    <div class="msg" th:each="m : ${chat.messages}" th:classappend="${m.mine} ? 'mine' : 'theirs'">
+                        <div class="bubble">
+                            <div class="text" th:text="${m.text}">Текст</div>
+                            <div class="meta">
+                                <span th:text="${m.timeLabel}">07.11.2026 18:00</span>
+                                <th:block th:unless="${m.mine}">
+                                    <span class="complained" th:if="${m.complained}"><i class="bi bi-flag-fill"></i> <span th:text="#{chat.complained}">Жалоба отправлена</span></span>
+                                    <details class="complain" th:unless="${m.complained}">
+                                        <summary><i class="bi bi-flag"></i> <span th:text="#{chat.complain}">Пожаловаться</span></summary>
+                                        <form method="post" th:action="@{/chat/messages/{id}/complain(id=${m.id})}" class="d-flex gap-2 mt-2">
+                                            <input type="hidden" name="chatId" th:value="${chat.id}">
+                                            <input class="form-control form-control-sm" type="text" name="reason" maxlength="300"
+                                                   th:placeholder="#{chat.complain.reason}">
+                                            <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{chat.complain.send}">Отправить</button>
+                                        </form>
+                                    </details>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="bottom"></div>
+                </div>
+
+                <form class="chat-form" method="post" th:action="@{/chat/{id}(id=${chat.id})}" th:if="${chat.canWrite}">
+                    <textarea class="form-control" name="text" rows="2" required th:maxlength="${maxLength}"
+                              th:placeholder="#{chat.placeholder}" th:text="${draft}"></textarea>
+                    <button class="btn btn-peach" type="submit"><i class="bi bi-send"></i> <span th:text="#{chat.send}">Отправить</span></button>
+                </form>
+                <div class="notice m-3" th:unless="${chat.canWrite}" th:text="#{chat.error.blocked}">Аккаунт заблокирован</div>
+            </div>
+            <p class="form-hint mt-2" th:text="#{chat.privacy}">Переписку видите только вы и собеседник.</p>
+        </div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script>
+    // Прокрутка к последнему сообщению; Ctrl+Enter — отправить
+    (function () {
+        var box = document.querySelector('.chat-messages');
+        if (box && !/[?&]page=[1-9]/.test(location.search)) { box.scrollTop = box.scrollHeight; }
+        var ta = document.querySelector('.chat-form textarea');
+        if (ta) {
+            ta.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ta.form.requestSubmit(); }
+            });
+        }
+    })();
+</script>
+</body>
+</html>
