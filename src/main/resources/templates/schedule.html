@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.schedule})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<header class="page-head pb-5">
+    <div class="container">
+        <h1 th:text="#{schedule.title}">Расписание занятий</h1>
+        <p th:text="#{schedule.lead}">Описание</p>
+    </div>
+</header>
+
+<main class="pb-5">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <!-- Фильтры: дата, тип, тренер, уровень -->
+        <form class="filters" method="get" th:action="@{/schedule}">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="f-date" th:text="#{schedule.filter.date}">Дата</label>
+                    <input type="date" class="form-control" id="f-date" name="date" th:value="${qDate}">
+                </div>
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="f-type" th:text="#{schedule.filter.type}">Тип</label>
+                    <select class="form-select" id="f-type" name="type">
+                        <option value="" th:text="#{schedule.filter.all}">Все</option>
+                        <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}"
+                                th:selected="${t.id.toString() == qType}">Тип</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="f-trainer" th:text="#{schedule.filter.trainer}">Тренер</label>
+                    <select class="form-select" id="f-trainer" name="trainer">
+                        <option value="" th:text="#{schedule.filter.all}">Все</option>
+                        <option th:each="t : ${trainers}" th:value="${t.id}" th:text="${t.name}"
+                                th:selected="${t.id.toString() == qTrainer}">Тренер</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="f-level" th:text="#{schedule.filter.level}">Уровень</label>
+                    <select class="form-select" id="f-level" name="level">
+                        <option value="" th:text="#{schedule.filter.all}">Все</option>
+                        <option th:each="l : ${levels}" th:value="${l.name()}" th:text="#{|level.${l}|}"
+                                th:selected="${l.name() == qLevel}">Уровень</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-peach" th:text="#{schedule.filter.apply}">Показать</button>
+                    <a class="btn btn-outline-ink" th:if="${filtered}" th:href="@{/schedule}"
+                       th:text="#{schedule.filter.reset}">Сбросить</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Подсказка гостю -->
+        <div class="notice mt-4" sec:authorize="isAnonymous()">
+            <i class="bi bi-info-circle"></i> <span th:text="#{schedule.guestNote}">Подсказка</span>
+        </div>
+
+        <div class="mt-4">
+            <p class="text-muted py-4 text-center" th:if="${sessions.isEmpty()}" th:text="#{schedule.empty}">Ничего не найдено</p>
+            <th:block th:each="s : ${sessions.content}">
+                <div th:replace="~{fragments :: sessionCard(${s})}"></div>
+            </th:block>
+        </div>
+
+        <!-- Постраничный вывод -->
+        <nav th:if="${sessions.totalPages > 1}" aria-label="pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, sessions.totalPages - 1)}"
+                    th:classappend="${i == sessions.number} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/schedule(date=${qDate},type=${qType},trainer=${qTrainer},level=${qLevel},page=${i})}"
+                       th:text="${i + 1}">1</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

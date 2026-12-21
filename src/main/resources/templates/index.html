@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.home})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-ring"></div>
+        <div class="hero-ring small"></div>
+        <img class="hero-photo" th:src="@{/img/hero.jpg}" alt="" onerror="this.remove()">
+        <div class="container position-relative">
+            <span class="badge-pill" th:text="#{home.hero.badge}">Фитнес-клуб ABFit</span>
+            <h1 th:text="#{home.hero.title}">Тренируйся в своём ритме</h1>
+            <p class="lead" th:text="#{home.hero.text}">Описание</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-peach btn-lg" th:href="@{/schedule}" th:text="#{home.hero.schedule}">Расписание</a>
+                <a class="btn btn-outline-peach btn-lg" th:href="@{/prices}" th:text="#{home.hero.prices}">Цены</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Направления -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title" th:text="#{home.directions}">Направления</h2>
+            <p class="section-lead" th:text="#{home.directions.text}">Описание</p>
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-4" th:each="c : ${categories}">
+                    <a class="ab-card d-block text-reset" th:href="@{/trainings}">
+                        <h3 class="h5 mb-2" th:text="${c.name}">Категория</h3>
+                        <p class="text-muted small" th:text="${c.description}">Описание</p>
+                        <span class="chip me-1" th:each="t : ${c.types}" th:text="${t.name}">Тип</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Атмосфера клуба: показывается, только если в static/img есть файлы gallery-1..4.jpg -->
+    <section class="section pt-0">
+        <div class="container">
+            <div class="gallery">
+                <figure class="gallery-item" th:each="n : ${#numbers.sequence(1, 4)}">
+                    <img th:src="@{/img/gallery-{n}.jpg(n=${n})}" alt="" loading="lazy"
+                         onerror="this.closest('.gallery-item').remove()">
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ближайшие занятия -->
+    <section class="section section-soft">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <h2 class="section-title mb-0" th:text="#{home.next}">Ближайшие занятия</h2>
+                <a class="btn btn-sm btn-outline-ink" th:href="@{/schedule}" th:text="#{home.next.all}">Всё расписание</a>
+            </div>
+            <th:block th:each="s : ${sessions}">
+                <div th:replace="~{fragments :: sessionCard(${s})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- Тренеры -->
+    <section class="section">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <h2 class="section-title mb-0" th:text="#{home.trainers}">Наши тренеры</h2>
+                <a class="btn btn-sm btn-outline-ink" th:href="@{/trainers}" th:text="#{home.trainers.all}">Все тренеры</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-6 col-lg-3" th:each="t : ${trainers}">
+                    <a th:replace="~{fragments :: trainerCard(${t})}"></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Абонементы -->
+    <section class="section section-soft">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <h2 class="section-title mb-0" th:text="#{home.prices}">Абонементы</h2>
+                <a class="btn btn-sm btn-outline-ink" th:href="@{/prices}" th:text="#{home.prices.all}">Все тарифы</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3" th:each="m, st : ${memberships}" th:if="${st.index < 4}">
+                    <div th:replace="~{fragments :: priceCard(${m}, false)}"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Призыв к регистрации — только гостю -->
+    <section class="section" sec:authorize="isAnonymous()">
+        <div class="container">
+            <div class="cta">
+                <h2 th:text="#{home.cta.title}">Готовы начать?</h2>
+                <p th:text="#{home.cta.text}">Текст</p>
+                <a class="btn btn-peach btn-lg" th:href="@{/register}" th:text="#{home.cta.button}">Создать аккаунт</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

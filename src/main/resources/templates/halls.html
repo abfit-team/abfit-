@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.halls})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{halls.title}">Залы и инвентарь</h1>
+        <p th:text="#{halls.lead}">Описание</p>
+    </div>
+</header>
+
+<main class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4" th:each="h : ${halls}">
+                <div class="ab-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="h5 mb-0" th:text="${h.name}">Зал</h2>
+                        <span class="chip" th:text="#{halls.capacity(${h.capacity})}">До 25 человек</span>
+                    </div>
+                    <p class="text-muted small" th:text="${h.description}">Описание</p>
+                    <h3 class="h6 mt-3" th:text="#{halls.equipment}">Инвентарь</h3>
+                    <div class="equip" th:each="e : ${h.equipment}">
+                        <span class="ab-icon"><i class="bi" th:classappend="${e.icon}"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold" th:text="${e.name}">Инвентарь</div>
+                            <div class="small text-muted" th:text="${e.description}">Описание</div>
+                        </div>
+                        <span class="chip chip-line" th:text="#{halls.pcs(${e.quantity})}">10 шт.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

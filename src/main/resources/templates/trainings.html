@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.trainings})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{trainings.title}">Тренировки и программы</h1>
+        <p th:text="#{trainings.lead}">Описание</p>
+    </div>
+</header>
+
+<main class="section">
+    <div class="container">
+        <div class="mb-5" th:each="c : ${categories}">
+            <h2 class="h4 mb-1" th:text="${c.name}">Категория</h2>
+            <p class="text-muted" th:text="${c.description}">Описание</p>
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-4" th:each="t : ${c.types}">
+                    <div class="ab-card">
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="ab-icon"><i class="bi" th:classappend="${t.icon}"></i></span>
+                            <div>
+                                <h3 class="h6 mb-1" th:text="${t.name}">Тип</h3>
+                                <span class="chip chip-line mb-2"
+                                      th:text="${t.groupClass} ? #{trainings.group} : #{trainings.personal}">Групповое</span>
+                                <p class="small text-muted mb-0" th:text="${t.description}">Описание</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a class="btn btn-peach" th:href="@{/schedule}" th:text="#{nav.schedule}">Расписание</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

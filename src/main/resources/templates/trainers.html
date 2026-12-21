@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.trainers})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{trainers.title}">Тренеры клуба</h1>
+        <p th:text="#{trainers.lead}">Описание</p>
+    </div>
+</header>
+
+<main class="section">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" th:each="t : ${trainers}">
+                <a th:replace="~{fragments :: trainerCard(${t})}"></a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

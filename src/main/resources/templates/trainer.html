@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${trainer.name})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="section">
+    <div class="container">
+        <a class="small fw-bold" th:href="@{/trainers}"><i class="bi bi-arrow-left"></i> <span th:text="#{trainer.back}">Все тренеры</span></a>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-5">
+                <div class="ab-card">
+                    <div class="d-flex gap-3 align-items-center mb-3">
+                        <div th:replace="~{fragments :: avatar(${trainer}, 'lg')}"></div>
+                        <div>
+                            <h1 class="h3 mb-1" th:text="${trainer.name}">Имя Фамилия</h1>
+                            <div class="text-muted mb-2" th:text="${trainer.specialization}">Специализация</div>
+                            <span class="chip" th:text="#{trainer.experience(${trainer.experienceYears})}">Стаж</span>
+                        </div>
+                    </div>
+                    <h2 class="h6" th:text="#{trainer.about}">О тренере</h2>
+                    <p th:text="${trainer.about}">Описание</p>
+                    <div th:if="${!trainer.certificates.isEmpty()}">
+                        <h2 class="h6" th:text="#{trainer.certificates}">Сертификаты</h2>
+                        <ul class="list-unstyled mb-3">
+                            <li th:each="c : ${trainer.certificates}"><i class="bi bi-patch-check-fill text-primary"></i>
+                                <span th:text="${c}">Сертификат</span></li>
+                        </ul>
+                    </div>
+                    <div class="mb-3">
+                        <h2 class="h6" th:text="#{review.rating.title}">Рейтинг</h2>
+                        <div th:if="${rating.count > 0}">
+                            <span th:replace="~{fragments-cabinet :: stars(${rating.stars})}"></span>
+                            <strong th:text="${rating.averageLabel}">4,8</strong>
+                            <span class="text-muted small" th:text="#{review.count(${rating.count})}">12 отзывов</span>
+                        </div>
+                        <div class="notice small" th:if="${rating.count == 0}" th:text="#{review.none}">Отзывов пока нет</div>
+                    </div>
+                    <div th:if="${!reviews.empty}">
+                        <h2 class="h6" th:text="#{review.list.title}">Отзывы</h2>
+                        <div class="ab-card mb-2" th:each="rv : ${reviews.content}">
+                            <div class="d-flex justify-content-between">
+                                <strong th:text="${rv.authorName}">Айгерим К.</strong>
+                                <span class="small text-muted" th:text="${rv.dateLabel}">01.12.2026</span>
+                            </div>
+                            <span th:replace="~{fragments-cabinet :: stars(${rv.rating})}"></span>
+                            <div class="mt-1" th:if="${rv.text != null}" th:text="${rv.text}">Текст отзыва</div>
+                        </div>
+                    </div>
+                    <!-- Клиент: запрос персональной тренировки и «Написать тренеру» (этап 60%) -->
+                    <div class="d-flex flex-wrap gap-2 mt-3" sec:authorize="hasRole('CLIENT')">
+                        <a class="btn btn-peach btn-sm" th:href="@{/trainers/{id}/request(id=${trainer.id})}"
+                           th:text="#{trainer.requestPersonal}">Запросить персональную тренировку</a>
+                        <form method="post" th:action="@{/chat/start/{id}(id=${trainer.id})}">
+                            <button class="btn btn-outline-ink btn-sm" type="submit"><i class="bi bi-chat-dots"></i>
+                                <span th:text="#{trainer.writeTo}">Написать тренеру</span></button>
+                        </form>
+                    </div>
+                    <div class="mt-3" sec:authorize="isAnonymous()">
+                        <a class="btn btn-outline-ink btn-sm" th:href="@{/login}" th:text="#{trainer.loginToRequest}">Войдите, чтобы записаться</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <h2 class="h4 mb-3" th:text="#{trainer.upcoming}">Ближайшие занятия</h2>
+                <p class="text-muted" th:if="${sessions.isEmpty()}" th:text="#{trainer.upcoming.empty}">Нет занятий</p>
+                <th:block th:each="s : ${sessions}">
+                    <div th:replace="~{fragments :: sessionCard(${s})}"></div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
