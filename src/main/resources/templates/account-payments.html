@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{client.payments.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('payments')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{client.payments.title}">Платежи</h1>
+        <p th:text="#{client.payments.lead}">История оплат абонементов и их статусы.</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="table-wrap" th:if="${!payments.isEmpty()}"><table class="ab-table">
+            <thead><tr>
+                <th th:text="#{payment.created}">Дата</th><th th:text="#{payment.item}">Что оплачено</th>
+                <th th:text="#{payment.amount}">Сумма</th><th th:text="#{payment.statusCol}">Статус</th><th></th>
+            </tr></thead>
+            <tbody>
+                <tr th:each="p : ${payments.content}">
+                    <td th:text="${p.createdLabel}">01.11.2026 12:00</td>
+                    <td th:text="${p.description}">Пакет 8 занятий</td>
+                    <td th:text="${#numbers.formatDecimal(p.amount, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">3 150 сом</td>
+                    <td><span class="status-pill" th:classappend="'status-' + ${p.status}" th:text="#{|payment.status.${p.status}|}">Оплачен</span></td>
+                    <td class="text-end"><a class="small" th:href="@{/payments/{ref}(ref=${p.ref})}" th:text="#{payment.details}">Подробнее</a></td>
+                </tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${payments.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, payments.totalPages - 1)}" th:classappend="${i == payments.number} ? 'active'">
+                <a class="page-link" th:href="@{/account/payments(page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+        <div class="notice" th:if="${payments.isEmpty()}"><span th:text="#{client.payments.empty}">Платежей пока нет.</span></div>
+        <a class="btn btn-peach mt-3" th:href="@{/prices}" th:text="#{client.memberships.buy}">Купить абонемент</a>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
