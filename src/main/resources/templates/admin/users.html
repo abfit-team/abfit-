@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.users.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('users')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.users.title}">Заголовок</h1>
+        <p th:text="#{admin.users.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <form class="row g-2 mb-3" method="get" th:action="@{/admin/users}">
+            <div class="col-12 col-md-5"><input class="form-control" type="search" name="q" th:value="${q}" th:placeholder="#{admin.users.search}"></div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="role" th:attr="aria-label=#{account.role}">
+                    <option value="" th:text="#{admin.filter.anyRole}">Все роли</option>
+                    <option th:each="r : ${roles}" th:value="${r.name()}" th:selected="${r.name() == role}" th:text="#{|role.${r}|}">Роль</option>
+                </select></div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="state" th:attr="aria-label=#{admin.f.status}">
+                    <option value="" th:text="#{admin.filter.anyState}">Любой статус</option>
+                    <option value="ACTIVE" th:selected="${state == 'ACTIVE'}" th:text="#{admin.users.active}">Активен</option>
+                    <option value="BLOCKED" th:selected="${state == 'BLOCKED'}" th:text="#{admin.users.blocked}">Заблокирован</option>
+                </select></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.users.find}">Найти</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{/admin/users}" th:text="#{admin.filter.reset}">Сбросить</a></div>
+        </form>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{admin.f.name}">Имя</th><th th:text="#{register.email}">Email</th><th th:text="#{register.phone}">Телефон</th><th th:text="#{account.role}">Роль</th><th th:text="#{admin.f.status}">Статус</th><th></th></tr></thead>
+            <tbody>
+                <tr th:each="u : ${users.content}" th:classappend="${u.blocked} ? 'is-muted'">
+                    <td><strong th:text="${u.fullName}">Имя</strong></td>
+                    <td th:text="${u.email}">email</td>
+                    <td th:text="${u.phone}">+996</td>
+                    <td th:text="#{|role.${u.role}|}">Клиент</td>
+                    <td><span class="status-pill" th:classappend="${u.blocked} ? 'status-BLOCKED' : 'status-ACTIVE'" th:text="${u.blocked} ? #{admin.users.blocked} : #{admin.users.active}">Активен</span></td>
+                    <td><div class="row-actions" th:if="${u.id != #authentication.principal.id}">
+                        <form method="post" th:if="${!u.blocked}" th:action="@{/admin/users/{id}/block(id=${u.id})}"><button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{admin.users.block}">Заблокировать</button></form>
+                        <form method="post" th:if="${u.blocked}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}"><button class="btn btn-sm btn-soft" type="submit" th:text="#{admin.users.unblock}">Разблокировать</button></form>
+                        <form method="post" class="d-flex gap-1" th:if="${u.role.name() != 'TRAINER'}" th:action="@{/admin/users/{id}/role(id=${u.id})}">
+                            <select class="form-select form-select-sm" name="role" th:attr="aria-label=#{account.role}">
+                                <option value="CLIENT" th:selected="${u.role.name() == 'CLIENT'}" th:text="#{role.CLIENT}">Клиент</option>
+                                <option value="ADMIN" th:selected="${u.role.name() == 'ADMIN'}" th:text="#{role.ADMIN}">Администратор</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{admin.users.changeRole}">Сменить роль</button>
+                        </form>
+                    </div></td>
+                </tr>
+                <tr th:if="${users.empty}"><td colspan="6" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${users.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}" th:classappend="${i == users.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/users(q=${q},role=${role},state=${state},page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

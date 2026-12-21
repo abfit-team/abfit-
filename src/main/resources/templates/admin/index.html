@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('home')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.title}">Заголовок</h1>
+        <p th:text="#{admin.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/applications}"><div class="n" th:text="${pendingApplications}">0</div><div class="l" th:text="#{admin.stat.applications}">Заявок</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/users}"><div class="n" th:text="${usersCount}">0</div><div class="l" th:text="#{admin.stat.users}">Пользователей</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/sessions}"><div class="n" th:text="${upcomingSessions}">0</div><div class="l" th:text="#{admin.stat.sessions}">Занятий</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/memberships}"><div class="n" th:text="${purchasesCount}">0</div><div class="l" th:text="#{admin.stat.purchases}">Покупок</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/complaints}"><div class="n" th:text="${pendingComplaints}">0</div><div class="l" th:text="#{admin.stat.complaints}">Жалоб в чате</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/reviews}"><div class="n" th:text="${pendingReviews}">0</div><div class="l" th:text="#{admin.stat.reviews}">Отзывов на модерации</div></a></div>
+            <div class="col-6 col-lg-3"><a class="stat" th:href="@{/admin/custom-requests}"><div class="n" th:text="${pendingCustom}">0</div><div class="l" th:text="#{admin.stat.custom}">Запросов на индивидуальные абонементы</div></a></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.audit.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('audit')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.audit.title}">Заголовок</h1>
+        <p th:text="#{admin.audit.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{admin.audit.when}">Когда</th><th th:text="#{admin.audit.who}">Кто</th><th th:text="#{admin.audit.action}">Действие</th><th th:text="#{admin.audit.details}">Детали</th></tr></thead>
+            <tbody>
+                <tr th:each="l : ${logs.content}"><td th:text="${l.when}">дата</td><td th:text="${l.actor}">кто</td><td><code th:text="${l.action}">CODE</code></td><td th:text="${l.details}">детали</td></tr>
+                <tr th:if="${logs.empty}"><td colspan="4" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${logs.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, logs.totalPages - 1)}" th:classappend="${i == logs.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/audit(page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
