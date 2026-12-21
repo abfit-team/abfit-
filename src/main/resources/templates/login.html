@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{login.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="auth-wrap">
+    <div class="container" style="max-width: 920px;">
+        <div class="auth-card">
+            <div class="row g-0">
+                <div class="col-md-5 d-none d-md-block">
+                    <div class="auth-side d-flex flex-column justify-content-end">
+                        <div class="ab-brand mb-3">AB<span>Fit</span></div>
+                        <h2 th:text="#{login.lead}">Рады видеть вас снова</h2>
+                        <p th:text="#{register.lead}">Описание</p>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="auth-form">
+                        <h1 class="h3 mb-3" th:text="#{login.title}">Вход</h1>
+
+                        <div class="alert alert-success" th:if="${flashKey != null}" th:text="#{${flashKey}}">Сообщение</div>
+                        <div class="alert alert-danger" th:if="${param.error}" th:text="#{login.error}">Ошибка</div>
+                        <div class="alert alert-warning" th:if="${param.locked}"
+                             th:text="#{login.locked(${lockMinutes})}">Заблокировано</div>
+                        <div class="alert alert-danger" th:if="${param.blocked}" th:text="#{login.blocked}">Заблокирован</div>
+
+                        <form method="post" th:action="@{/login}" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="email" th:text="#{login.email}">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" autocomplete="username" required autofocus>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="password" th:text="#{login.password}">Пароль</label>
+                                <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-peach w-100" th:text="#{login.submit}">Войти</button>
+                        </form>
+
+                        <p class="text-center mt-3 mb-0"><a th:href="@{/forgot-password}" th:text="#{login.forgot}">Забыли пароль?</a></p>
+
+                        <p class="text-center text-muted mt-4 mb-0">
+                            <span th:text="#{login.noAccount}">Нет аккаунта?</span>
+                            <a class="fw-bold" th:href="@{/register}" th:text="#{login.register}">Зарегистрироваться</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
