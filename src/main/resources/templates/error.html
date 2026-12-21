@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{error.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="section">
+    <div class="container text-center py-5">
+        <div class="display-font" style="font-size: clamp(4rem, 14vw, 8rem); color: var(--ab-peach-deep);" th:text="${status}">404</div>
+        <h1 class="h3 mb-3" th:switch="${status}">
+            <span th:case="404" th:text="#{error.404}">Страница не найдена</span>
+            <span th:case="403" th:text="#{error.403}">Доступ запрещён</span>
+            <span th:case="*" th:text="#{error.500}">Ошибка сервера</span>
+        </h1>
+        <a class="btn btn-peach" th:href="@{/}" th:text="#{error.home}">На главную</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
