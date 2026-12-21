@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{custom.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('memberships')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{custom.title}">Индивидуальный абонемент</h1>
+        <p th:text="#{custom.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="ab-card">
+                    <form method="post" th:action="@{/account/custom-membership}">
+                        <label class="form-label" for="description" th:text="#{custom.form.label}">Что вам нужно</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required
+                                  th:maxlength="${max}" th:placeholder="#{custom.form.hint}"></textarea>
+                        <button class="btn btn-peach mt-3" type="submit" th:text="#{custom.form.send}">Отправить запрос</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="ab-card mb-3" th:each="r : ${requests}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted" th:text="${r.createdLabel}">01.11.2026 12:00</span>
+                        <span class="status-pill" th:text="#{|custom.status.${r.status}|}">Ждёт ответа</span>
+                    </div>
+                    <div th:text="${r.description}">Описание запроса</div>
+                    <div class="small mt-2" th:if="${r.adminComment != null}">
+                        <strong th:text="#{custom.adminComment}">Комментарий администратора</strong>:
+                        <span th:text="${r.adminComment}">Текст</span></div>
+                    <div class="mt-2" th:if="${r.typeId != null}">
+                        <strong th:text="#{custom.terms}">Условия</strong>:
+                        <span th:text="${r.typeName}">Название</span> —
+                        <span th:text="#{|kind.${r.kind}|}">Пакет занятий</span><span th:if="${r.sessions != null}" th:text="', ' + ${r.sessions}"></span><span th:if="${r.months != null}" th:text="', ' + ${r.months} + ' мес.'"></span>,
+                        <strong th:text="${#numbers.formatDecimal(r.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">5 000 сом</strong>
+                    </div>
+                    <a class="btn btn-peach mt-3" th:if="${r.status.name() == 'OFFERED'}"
+                       th:href="@{/prices/{id}/buy(id=${r.typeId})}" th:text="#{custom.pay}">Перейти к оплате</a>
+                </div>
+                <div class="notice" th:if="${requests.isEmpty()}"><span th:text="#{custom.empty}">Запросов пока нет.</span></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
