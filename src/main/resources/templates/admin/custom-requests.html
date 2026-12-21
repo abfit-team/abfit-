@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.custom.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('custom')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.custom.title}">Заголовок</h1>
+        <p th:text="#{admin.custom.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <h2 class="h5 mb-3" th:text="#{admin.custom.pending}">Ждут ответа</h2>
+        <div class="ab-card mb-3" th:each="r : ${pending.content}">
+            <div class="d-flex justify-content-between"><strong th:text="${r.createdLabel}">01.12.2026</strong>
+                <span class="small text-muted">#<span th:text="${r.id}">1</span></span></div>
+            <div class="my-2" th:text="${r.description}">Описание</div>
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <form method="post" th:action="@{/admin/custom-requests/{id}/offer(id=${r.id})}" class="row g-2">
+                        <div class="col-md-6"><input class="form-control" name="name" maxlength="80" required th:placeholder="#{admin.custom.name}"></div>
+                        <div class="col-md-6"><select class="form-select" name="kind">
+                            <option th:each="k : ${kinds}" th:value="${k}" th:text="#{|kind.${k}|}">Пакет</option></select></div>
+                        <div class="col-md-4"><input class="form-control" type="number" min="1" max="1000" name="sessions" th:placeholder="#{admin.custom.sessions}"></div>
+                        <div class="col-md-4"><input class="form-control" type="number" min="1" max="60" name="months" th:placeholder="#{admin.custom.months}"></div>
+                        <div class="col-md-4"><input class="form-control" name="price" required th:placeholder="#{admin.custom.price}"></div>
+                        <div class="col-12"><input class="form-control" name="comment" maxlength="500" th:placeholder="#{admin.custom.comment}"></div>
+                        <div class="col-12"><button class="btn btn-peach btn-sm" type="submit" th:text="#{admin.custom.offer}">Согласовать и создать</button></div>
+                    </form>
+                </div>
+                <div class="col-lg-4">
+                    <form method="post" th:action="@{/admin/custom-requests/{id}/reject(id=${r.id})}">
+                        <input class="form-control mb-2" name="reason" maxlength="500" th:placeholder="#{admin.custom.reason}">
+                        <button class="btn btn-outline-ink btn-sm" type="submit" th:text="#{admin.custom.reject}">Отклонить</button></form>
+                </div>
+            </div>
+        </div>
+        <div class="notice mb-4" th:if="${pending.empty}" th:text="#{admin.empty}">Ничего нет</div>
+
+        <h2 class="h5 mb-3" th:text="#{admin.custom.history}">История</h2>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th>#</th><th th:text="#{custom.form.label}">Запрос</th><th th:text="#{payment.statusCol}">Статус</th>
+                <th th:text="#{custom.terms}">Условия</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${history.content}">
+                <td th:text="${r.id}">1</td>
+                <td><div th:text="${r.description}">Описание</div><div class="small text-muted" th:text="${r.createdLabel}"></div></td>
+                <td th:text="#{|custom.status.${r.status}|}">Статус</td>
+                <td><span th:if="${r.typeName != null}" th:text="${r.typeName} + ', ' + ${#numbers.formatDecimal(r.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">Тип</span>
+                    <span th:if="${r.typeName == null}" th:text="${r.adminComment != null} ? ${r.adminComment} : '—'">—</span></td>
+            </tr>
+            <tr th:if="${history.empty}"><td colspan="4" class="text-center text-muted" th:text="#{admin.empty}">Ничего нет</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${history.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, history.totalPages - 1)}" th:classappend="${i == history.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/custom-requests(page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

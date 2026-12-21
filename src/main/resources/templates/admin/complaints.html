@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.complaints.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('complaints')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.complaints.title}">Заголовок</h1>
+        <p th:text="#{admin.complaints.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm" th:each="s : ${#strings.arraySplit('PENDING,ACCEPTED,REJECTED,ALL', ',')}"
+               th:classappend="${status == s} ? 'btn-peach' : 'btn-outline-ink'" th:href="@{/admin/complaints(status=${s},q=${q})}"
+               th:text="#{|admin.complaints.filter.${s}|}">Фильтр</a>
+        </div>
+        <form class="row g-2 mb-3" method="get" th:action="@{/admin/complaints}">
+            <input type="hidden" name="status" th:value="${status}">
+            <div class="col-12 col-md-6"><input class="form-control" type="search" name="q" th:value="${q}" th:placeholder="#{admin.complaints.search}"></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.users.find}">Найти</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{/admin/complaints(status=${status})}" th:text="#{admin.filter.reset}">Сбросить</a></div>
+        </form>
+        <div class="notice mb-3" th:text="#{admin.complaints.privacy}">Диалог открывается только по жалобе и фиксируется в журнале.</div>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{complaint.col.message}">Сообщение</th><th th:text="#{complaint.col.author}">Автор</th>
+                <th th:text="#{complaint.col.reporter}">Заявитель</th><th th:text="#{complaint.col.reason}">Причина</th>
+                <th th:text="#{payment.statusCol}">Статус</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${items.content}">
+                <td th:text="${c.messageText}">Текст сообщения</td>
+                <td th:text="${c.senderName}">Автор</td>
+                <td th:text="${c.reporterName}">Заявитель</td>
+                <td th:text="${c.reason != null} ? ${c.reason} : '—'">Причина</td>
+                <td><span class="status-pill" th:classappend="'status-' + ${c.status}" th:text="#{|complaint.status.${c.status}|}">Ожидает</span>
+                    <div class="small text-muted" th:text="${c.dateLabel}">01.12.2026 10:00</div></td>
+                <td>
+                    <a class="btn btn-sm btn-soft" th:href="@{/admin/complaints/{id}(id=${c.id})}" th:text="#{complaint.open}">Открыть диалог</a>
+                    <th:block th:if="${c.status.name() == 'PENDING'}">
+                        <form method="post" th:action="@{/admin/complaints/{id}/accept(id=${c.id})}" class="d-inline">
+                            <button class="btn btn-sm btn-peach" type="submit" th:text="#{complaint.accept}">Принять</button></form>
+                        <form method="post" th:action="@{/admin/complaints/{id}/reject(id=${c.id})}" class="d-inline">
+                            <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{complaint.reject}">Отклонить</button></form>
+                    </th:block>
+                </td>
+            </tr>
+            <tr th:if="${items.empty}"><td colspan="6" class="text-center text-muted" th:text="#{admin.empty}">Ничего нет</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${items.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}" th:classappend="${i == items.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/complaints(status=${status},q=${q},page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
