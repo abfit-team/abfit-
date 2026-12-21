@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.prices})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{prices.title}">Цены и абонементы</h1>
+        <p th:text="#{prices.lead}">Описание</p>
+    </div>
+</header>
+
+<main class="section">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-3" th:each="m : ${memberships}">
+                <div th:replace="~{fragments :: priceCard(${m}, ${m.kind.name() == 'UNLIMITED' and m.months == 12})}"></div>
+            </div>
+        </div>
+        <div class="notice mt-4" th:text="#{prices.note}">Примечание</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
