@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{client.memberships.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('memberships')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{client.memberships.title}">Заголовок</h1>
+        <p th:text="#{client.memberships.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="ticket" th:each="t : ${tickets}" th:classappend="${t.state != 'ACTIVE'} ? 'is-inactive'">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <h2 class="h5 mb-0" th:text="${t.name}">Пакет 8 занятий</h2>
+                <span class="status-pill" th:classappend="'status-' + ${t.state}" th:text="#{|ticket.state.${t.state}|}">Действует</span>
+            </div>
+            <div th:if="${t.kind.name() != 'UNLIMITED'}">
+                <div class="bar"><span th:style="'width:' + ${t.total == null or t.total == 0 ? 0 : (t.remaining * 100 / t.total)} + '%'"></span></div>
+                <div class="small" th:text="#{ticket.remaining(${t.remaining}, ${t.total})}">Осталось 5 из 8</div>
+            </div>
+            <div class="small" th:if="${t.kind.name() == 'UNLIMITED'}" th:text="#{ticket.unlimited}">Безлимит</div>
+            <div class="small text-muted mt-1"><span th:text="#{ticket.period(${t.activatedLabel}, ${t.expiresLabel})}">с … по …</span>
+                · <span th:text="#{ticket.paid(${#numbers.formatDecimal(t.pricePaid, 1, 'WHITESPACE', 0, 'POINT')})}">3 000 сом</span>
+                <span th:if="${t.discountPercent > 0}" th:text="#{prices.discount(${t.discountPercent})}">Скидка</span></div>
+        </div>
+        <div class="notice" th:if="${tickets.isEmpty()}"><span th:text="#{client.memberships.empty}">Абонементов нет.</span></div>
+        <a class="btn btn-peach mt-2" th:href="@{/prices}" th:text="#{client.memberships.buy}">Купить абонемент</a>
+        <a class="btn btn-outline-ink mt-2 ms-2" th:href="@{/account/custom-membership}" th:text="#{custom.link}">Индивидуальный абонемент</a>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.discounts.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('discounts')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.discounts.title}">Заголовок</h1>
+        <p th:text="#{admin.discounts.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-4">
+            <div class="col-lg-8 order-2 order-lg-1">
+                <div class="table-wrap"><table class="ab-table">
+                    <thead><tr><th th:text="#{admin.f.name}">x</th><th th:text="#{admin.f.percent}">x</th><th th:text="#{admin.f.appliesTo}">x</th><th th:text="#{admin.f.period}">x</th><th th:text="#{admin.f.status}">x</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="d : ${discounts}">
+                            <td><strong th:text="${d.name}">Скидка</strong></td>
+                            <td th:text="${d.discountPercent} + '%'">10%</td>
+                            <td th:text="${d.membershipType != null} ? ${d.membershipType.name} : #{admin.discount.all}">Все</td>
+                            <td><span th:text="${d.validFrom != null} ? ${d.validFrom} : '…'">…</span> – <span th:text="${d.validTo != null} ? ${d.validTo} : '…'">…</span></td>
+                            <td><span class="status-pill" th:classappend="${d.active} ? 'status-ON' : 'status-OFF'" th:text="${d.active} ? #{admin.status.on} : #{admin.status.off}">Действует</span></td>
+                            <td><div class="row-actions">
+                                <a class="btn btn-sm btn-soft" th:href="@{/admin/discounts(edit=${d.id})}" th:text="#{admin.edit}">Изменить</a>
+                                <form method="post" th:action="@{/admin/discounts/{id}/toggle(id=${d.id})}"><button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{admin.toggle}">Вкл/выкл</button></form>
+                                <form method="post" th:action="@{/admin/discounts/{id}/delete(id=${d.id})}" onsubmit="return confirm('OK?')"><button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{admin.delete}">Удалить</button></form>
+                            </div></td>
+                        </tr>
+                        <tr th:if="${discounts.isEmpty()}"><td colspan="6" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <div class="col-lg-4 order-1 order-lg-2">
+                <div class="ab-card">
+                    <h2 class="h5 mb-3" th:text="${form.id == null} ? #{admin.form.new} : #{admin.form.edit}">Новая запись</h2>
+                    <form method="post" th:action="@{/admin/discounts}" th:object="${form}" novalidate>
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label" for="name" th:text="#{admin.f.name}">Поле</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}" maxlength="80">
+                            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="discountPercent" th:text="#{admin.f.percent}">Поле</label>
+                            <input type="number" class="form-control" id="discountPercent" th:field="*{discountPercent}" min="1" max="90">
+                            <div class="field-error" th:if="${#fields.hasErrors('discountPercent')}" th:errors="*{discountPercent}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="typeId" th:text="#{admin.f.appliesTo}">Поле</label>
+                            <select class="form-select" id="typeId" th:field="*{typeId}">
+                                <option value="" th:text="#{admin.discount.all}">Все абонементы</option>
+                                <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}">Тип</option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('typeId')}" th:errors="*{typeId}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="validFrom" th:text="#{admin.f.from}">Поле</label>
+                            <input type="date" class="form-control" id="validFrom" th:field="*{validFrom}" >
+                            <div class="field-error" th:if="${#fields.hasErrors('validFrom')}" th:errors="*{validFrom}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="validTo" th:text="#{admin.f.to}">Поле</label>
+                            <input type="date" class="form-control" id="validTo" th:field="*{validTo}" >
+                            <div class="field-error" th:if="${#fields.hasErrors('validTo')}" th:errors="*{validTo}">Ошибка</div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="active" th:field="*{active}">
+                            <label class="form-check-label" for="active" th:text="#{admin.f.active}">Флажок</label>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-peach" th:text="#{admin.form.save}">Сохранить</button>
+                            <a class="btn btn-outline-ink" th:if="${form.id != null}" th:href="@{/admin/discounts}" th:text="#{admin.form.cancel}">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

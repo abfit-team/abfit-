@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{buy.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('memberships')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{buy.title}">Заголовок</h1>
+        <p th:text="#{buy.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row"><div class="col-lg-6"><div class="ab-card">
+            <h2 class="h4" th:text="${m.name}">Пакет</h2>
+            <p class="text-muted" th:text="${m.description}">Описание</p>
+            <div class="summary-line"><span th:text="#{buy.terms}">Условия</span>
+                <span th:switch="${m.kind.name()}">
+                    <span th:case="'SINGLE'" th:text="#{prices.single}">1 занятие</span>
+                    <span th:case="'PACKAGE'" th:text="#{prices.package(${m.sessions})}">8 занятий</span>
+                    <span th:case="*" th:text="#{prices.unlimited(${m.months})}">Безлимит</span></span></div>
+            <div class="summary-line"><span th:text="#{buy.basePrice}">Цена</span><span th:text="${#numbers.formatDecimal(m.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">3 500 сом</span></div>
+            <div class="summary-line" th:if="${m.discountPercent > 0}"><span th:text="#{buy.discount}">Скидка</span><span th:text="'−' + ${m.discountPercent} + '%'">−10%</span></div>
+            <div class="summary-line total"><span th:text="#{buy.total}">К оплате</span><span th:text="${#numbers.formatDecimal(m.finalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">3 150 сом</span></div>
+            <p class="small text-muted mt-3" th:text="#{buy.rules}">Срок действия отсчитывается с момента подтверждения оплаты.</p>
+            <div class="notice small mb-3"><i class="bi bi-shield-lock"></i> <span th:text="#{buy.paymentNote}">Оплата на странице платёжной системы</span></div>
+            <form method="post" th:action="@{/prices/{id}/buy(id=${m.id})}" class="d-flex gap-2">
+                <button class="btn btn-peach" type="submit" th:text="#{buy.confirm}">Оплатить</button>
+                <a class="btn btn-outline-ink" th:href="@{/prices}" th:text="#{admin.form.cancel}">Отмена</a>
+            </form>
+        </div></div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

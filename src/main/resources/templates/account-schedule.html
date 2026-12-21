@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{client.schedule.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('schedule')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{client.schedule.title}">Заголовок</h1>
+        <p th:text="#{client.schedule.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div th:each="day : ${days}">
+            <div class="day-title" th:text="${day.key}">Пт, 7 ноября</div>
+            <div class="session-card" th:each="b : ${day.value}" th:classappend="${b.status.name() != 'ACTIVE'} ? 'is-cancelled'">
+                <div class="session-when"><div class="t" th:text="${b.timeLabel}">18:00–19:00</div></div>
+                <div class="session-info">
+                    <h3><i class="bi me-1" th:classappend="${b.typeIcon}"></i><span th:text="${b.typeName}">Йога</span></h3>
+                    <div class="session-meta">
+                        <a th:href="@{/trainers/{id}(id=${b.trainerId})}" th:text="${b.trainerName}">Тренер</a>
+                        <span th:text="${b.hallName}">Зал</span>
+                        <span th:if="${b.personal}"><i class="bi bi-person-check"></i> <span th:text="#{trainings.personal}">Персональное</span></span>
+                    </div>
+                    <div class="small mt-1" th:if="${b.personal and !b.cancelClosed}"><i class="bi bi-arrow-counterclockwise"></i>
+                        <span th:text="#{personal.cancelUntil(${b.cancelNote})}">Бесплатная отмена до …</span>
+                        <a class="ms-1" th:href="@{/account/personal}" th:text="#{personal.cancel}">Отменить</a></div>
+                    <div class="small text-muted mt-1" th:if="${b.personal and b.cancelClosed}" th:text="#{personal.cancelClosed}">Отмена недоступна</div>
+                </div>
+                <div class="session-action"><span class="status-pill" th:classappend="${b.status.name() == 'ACTIVE'} ? 'status-ACTIVE' : 'status-CANCELLED'" th:text="#{|booking.status.${b.status}|}">Запись</span></div>
+            </div>
+        </div>
+        <div class="notice" th:if="${days.isEmpty()}">
+            <span th:text="#{client.schedule.empty}">Записей пока нет.</span>
+            <a class="ms-2" th:href="@{/schedule}" th:text="#{nav.schedule}">Расписание</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
