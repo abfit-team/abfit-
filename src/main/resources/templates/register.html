@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{register.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="auth-wrap">
+    <div class="container" style="max-width: 980px;">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="auth-card mt-3">
+            <div class="row g-0">
+                <div class="col-md-4 d-none d-md-block">
+                    <div class="auth-side d-flex flex-column justify-content-end">
+                        <div class="ab-brand mb-3">AB<span>Fit</span></div>
+                        <h2 th:text="#{register.title}">Регистрация</h2>
+                        <p th:text="#{register.lead}">Описание</p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="auth-form">
+                        <h1 class="h3 mb-3 d-md-none" th:text="#{register.title}">Регистрация</h1>
+
+                        <form method="post" th:action="@{/register}" th:object="${form}"
+                              enctype="multipart/form-data" novalidate>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="fullName" th:text="#{register.fullName}">Имя</label>
+                                    <input type="text" class="form-control" id="fullName" th:field="*{fullName}"
+                                           autocomplete="name" maxlength="100">
+                                    <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Ошибка</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="email" th:text="#{register.email}">Email</label>
+                                    <input type="email" class="form-control" id="email" th:field="*{email}"
+                                           autocomplete="email" maxlength="120">
+                                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Ошибка</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="phone" th:text="#{register.phone}">Телефон</label>
+                                    <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                                           placeholder="+996 555 123 456" autocomplete="tel">
+                                    <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Ошибка</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="password" th:text="#{register.password}">Пароль</label>
+                                    <input type="password" class="form-control" id="password" th:field="*{password}"
+                                           autocomplete="new-password">
+                                    <div class="form-hint" th:text="#{register.password.hint}">Подсказка</div>
+                                    <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Ошибка</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="confirmPassword" th:text="#{register.confirm}">Повтор</label>
+                                    <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}"
+                                           autocomplete="new-password">
+                                    <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Ошибка</div>
+                                </div>
+
+                                <!-- Заявка тренера -->
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="trainer" th:field="*{trainer}">
+                                        <label class="form-check-label fw-bold" for="trainer" th:text="#{register.trainer}">Я тренер</label>
+                                    </div>
+                                    <div class="form-hint" th:text="#{register.trainer.hint}">Подсказка</div>
+                                </div>
+                                <div class="col-12" id="trainer-fields" th:classappend="${form.trainer} ? '' : 'd-none'">
+                                    <div class="trainer-box">
+                                        <div class="row g-3">
+                                            <div class="col-md-8">
+                                                <label class="form-label" for="specialization" th:text="#{register.specialization}">Специализация</label>
+                                                <input type="text" class="form-control" id="specialization" th:field="*{specialization}" maxlength="150">
+                                                <div class="field-error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}">Ошибка</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label" for="experienceYears" th:text="#{register.experience}">Опыт</label>
+                                                <input type="number" min="0" max="60" class="form-control" id="experienceYears" th:field="*{experienceYears}">
+                                                <div class="field-error" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}">Ошибка</div>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="about" th:text="#{register.about}">О себе</label>
+                                                <textarea class="form-control" id="about" rows="3" maxlength="2000" th:field="*{about}"></textarea>
+                                                <div class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}">Ошибка</div>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="document" th:text="#{register.document}">Документ</label>
+                                                <input type="file" class="form-control" id="document" name="document"
+                                                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                                                <div class="form-hint" th:text="#{register.document.hint}">Подсказка</div>
+                                                <div class="field-error" th:if="${#fields.hasErrors('document')}" th:errors="*{document}">Ошибка</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-peach w-100" th:text="#{register.submit}">Зарегистрироваться</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <p class="text-center text-muted mt-4 mb-0">
+                            <span th:text="#{register.haveAccount}">Уже есть аккаунт?</span>
+                            <a class="fw-bold" th:href="@{/login}" th:text="#{register.login}">Войти</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/register.js}"></script>
+</body>
+</html>
