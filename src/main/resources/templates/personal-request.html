@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{personal.request.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{personal.request.title}">Персональная тренировка</h1>
+        <p th:text="#{personal.request.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7"><div class="ab-card">
+                <form method="post" th:action="@{/trainers/{id}/request(id=${trainer.id})}" th:object="${form}" novalidate>
+                    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                    <div class="mb-3">
+                        <label class="form-label" for="typeId" th:text="#{personal.type}">Тип тренировки</label>
+                        <select class="form-select" id="typeId" th:field="*{typeId}">
+                            <option value="" th:text="#{admin.choose}">Выберите</option>
+                            <option th:each="t : ${types}" th:value="${t.id}"
+                                    th:text="${t.price != null} ? #{personal.type.price(${t.name}, ${#numbers.formatDecimal(t.price, 1, 'WHITESPACE', 0, 'POINT')})} : ${t.name}">Персональная тренировка</option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('typeId')}" th:errors="*{typeId}">Ошибка</div>
+                        <div class="form-hint" th:if="${types.isEmpty()}" th:text="#{personal.noTypes}">Нет типов</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="start" th:text="#{personal.start}">Желаемые дата и время</label>
+                        <input type="datetime-local" class="form-control" id="start" th:field="*{start}">
+                        <div class="form-hint" th:text="#{personal.start.hint(${duration}, ${minLeadHours})}">Подсказка</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('start')}" th:errors="*{start}">Ошибка</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="comment" th:text="#{personal.comment}">Комментарий</label>
+                        <textarea class="form-control" id="comment" rows="4" maxlength="500" th:field="*{comment}"
+                                  th:placeholder="#{personal.comment.hint}"></textarea>
+                        <div class="field-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">Ошибка</div>
+                    </div>
+                    <div class="notice small mb-3" th:text="#{personal.request.rules(${payHours})}">Правила</div>
+                    <div class="notice small mb-3" th:text="#{personal.request.cancelRule(${cancelHours})}">Правило отмены</div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-peach" type="submit" th:text="#{personal.request.send}">Отправить запрос</button>
+                        <a class="btn btn-outline-ink" th:href="@{/trainers/{id}(id=${trainer.id})}" th:text="#{admin.form.cancel}">Отмена</a>
+                    </div>
+                </form>
+            </div></div>
+            <div class="col-lg-5"><div class="ab-card">
+                <div class="d-flex gap-3 align-items-center">
+                    <div th:replace="~{fragments :: avatar(${trainer}, 'm-0')}"></div>
+                    <div>
+                        <h2 class="h5 mb-1" th:text="${trainer.name}">Тренер</h2>
+                        <div class="text-muted" th:text="${trainer.specialization}">Специализация</div>
+                        <span class="chip mt-2" th:text="#{trainer.experience(${trainer.experienceYears})}">Стаж</span>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

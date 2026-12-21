@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{chat.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<th:block sec:authorize="hasRole('CLIENT')"><div th:replace="~{fragments-cabinet :: clientNav('chat')}"></div></th:block>
+<th:block sec:authorize="hasRole('TRAINER')"><div th:replace="~{fragments-cabinet :: trainerNav('chat')}"></div></th:block>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{chat.title}">Чат</h1>
+        <p sec:authorize="hasRole('CLIENT')" th:text="#{chat.lead.client}">Переписка с тренерами</p>
+        <p sec:authorize="hasRole('TRAINER')" th:text="#{chat.lead.trainer}">Переписка с клиентами</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row"><div class="col-lg-8">
+            <a class="chat-row" th:each="c : ${conversations}" th:href="@{/chat/{id}(id=${c.id})}">
+                <div class="avatar sm" th:text="${c.initials}">АБ</div>
+                <div class="chat-row-body">
+                    <div class="d-flex justify-content-between gap-2">
+                        <strong th:text="${c.otherName}">Имя</strong>
+                        <span class="small text-muted" th:if="${c.lastLabel != null}" th:text="${c.lastLabel}">07.11.2026 18:00</span>
+                    </div>
+                    <div class="small text-muted" th:if="${c.subtitle != null}" th:text="${c.subtitle}">Специализация</div>
+                    <div class="chat-preview" th:text="${c.lastText != null} ? ${c.lastText} : #{chat.noMessages}">Последнее сообщение</div>
+                </div>
+                <span class="count-badge" th:if="${c.unread > 0}" th:text="${c.unread}">2</span>
+            </a>
+            <div class="notice" th:if="${conversations.isEmpty()}">
+                <span sec:authorize="hasRole('CLIENT')" th:text="#{chat.empty.client}">Диалогов пока нет.</span>
+                <a sec:authorize="hasRole('CLIENT')" class="ms-2" th:href="@{/trainers}" th:text="#{nav.trainers}">Тренеры</a>
+                <span sec:authorize="hasRole('TRAINER')" th:text="#{chat.empty.trainer}">Клиенты ещё не писали.</span>
+            </div>
+        </div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

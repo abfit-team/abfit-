@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{trainer.requests.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: trainerNav('requests')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{trainer.requests.title}">Персональные тренировки</h1>
+        <p th:text="#{trainer.requests.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <!-- ===== Новые запросы ===== -->
+        <h2 class="h4 mb-3"><span th:text="#{trainer.requests.incoming}">Новые запросы</span>
+            <span class="chip ms-1" th:text="${incoming.size()}">2</span></h2>
+        <div class="request-card" th:each="r : ${incoming}">
+            <div class="session-when">
+                <div class="d" th:text="${r.dateLabel}">Пт, 7 ноября</div>
+                <div class="t" th:text="${r.timeLabel}">15:00–16:00</div>
+            </div>
+            <div class="session-info">
+                <h3><i class="bi me-1" th:classappend="${r.typeIcon}"></i><span th:text="${r.typeName}">Персональная</span></h3>
+                <div class="session-meta">
+                    <span><i class="bi bi-person"></i> <strong th:text="${r.clientName}">Клиент</strong></span>
+                    <span th:if="${r.clientGoal != null}"><i class="bi bi-bullseye"></i> <span th:text="${r.clientGoal}">Цель</span></span>
+                </div>
+                <div class="small text-muted mt-1" th:if="${r.comment != null}"><i class="bi bi-chat-left-text"></i> <span th:text="${r.comment}">Комментарий</span></div>
+                <div class="small text-danger mt-1" th:unless="${r.canAccept}" th:text="#{trainer.requests.expired}">Время прошло</div>
+                <div class="small mt-1" th:if="${r.proposalLabel != null}"><i class="bi bi-arrow-repeat"></i>
+                    <span th:text="#{trainer.requests.proposedWaiting(${r.proposalLabel},${r.proposalHall})}">Вы предложили другое время, ждём ответа клиента.</span></div>
+            </div>
+            <div class="request-actions">
+                <form method="post" th:if="${r.canAccept}" th:action="@{/trainer/requests/{id}/accept(id=${r.id})}" class="d-flex gap-2 flex-wrap">
+                    <select class="form-select form-select-sm" name="hallId" required th:attr="aria-label=#{admin.f.hall}">
+                        <option value="" th:text="#{trainer.requests.chooseHall}">Зал</option>
+                        <option th:each="h : ${halls}" th:value="${h.id}" th:text="${h.name}">Зал</option>
+                    </select>
+                    <button class="btn btn-sm btn-peach" type="submit" th:text="#{trainer.requests.accept}">Принять</button>
+                </form>
+                <details class="mt-2" th:if="${r.canPropose}">
+                    <summary class="small" style="cursor:pointer" th:text="#{trainer.requests.propose}">Предложить другое время</summary>
+                    <form method="post" th:action="@{/trainer/requests/{id}/propose(id=${r.id})}" class="d-flex gap-2 flex-wrap mt-2">
+                        <input class="form-control form-control-sm" type="datetime-local" name="start" required th:attr="aria-label=#{trainer.requests.proposeTime}">
+                        <select class="form-select form-select-sm" name="hallId" required th:attr="aria-label=#{admin.f.hall}">
+                            <option value="" th:text="#{trainer.requests.chooseHall}">Зал</option>
+                            <option th:each="h : ${halls}" th:value="${h.id}" th:text="${h.name}">Зал</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{trainer.requests.proposeSend}">Отправить</button>
+                    </form>
+                    <div class="form-text" th:text="#{trainer.requests.proposeHint}">Подсказка</div>
+                </details>
+                <form method="post" th:action="@{/trainer/requests/{id}/decline(id=${r.id})}" class="d-flex gap-2 flex-wrap mt-2">
+                    <input class="form-control form-control-sm" type="text" name="reason" maxlength="300"
+                           th:placeholder="#{trainer.requests.reason}">
+                    <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{trainer.requests.decline}">Отклонить</button>
+                </form>
+                <a class="small d-inline-block mt-2" th:if="${r.chatId != null}" th:href="@{/chat/{id}(id=${r.chatId})}">
+                    <i class="bi bi-chat-dots"></i> <span th:text="#{personal.toChat}">Чат</span></a>
+            </div>
+        </div>
+        <p class="text-muted" th:if="${incoming.isEmpty()}" th:text="#{trainer.requests.noIncoming}">Новых запросов нет.</p>
+
+        <!-- ===== Запланированные (приняты / оплачены) ===== -->
+        <h2 class="h4 mt-5 mb-3" th:text="#{trainer.requests.planned}">Запланированные</h2>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{cabinet.when}">Когда</th><th th:text="#{personal.client}">Клиент</th><th th:text="#{admin.f.hall}">Зал</th>
+                <th th:text="#{admin.f.status}">Статус</th><th th:text="#{attendance.title}">Посещаемость</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${planned}">
+                <td><strong th:text="${r.dateLabel}">Пт</strong><div class="small" th:text="${r.timeLabel}">15:00–16:00</div></td>
+                <td><strong th:text="${r.clientName}">Клиент</strong>
+                    <div class="small text-muted" th:if="${r.clientGoal != null}" th:text="${r.clientGoal}">Цель</div></td>
+                <td th:text="${r.hallName}">Зал</td>
+                <td><span th:replace="~{fragments-cabinet :: personalStatus(${r.status})}"></span>
+                    <div class="small text-muted mt-1" th:if="${r.payDeadlineLabel != null}" th:text="#{personal.payUntil(${r.payDeadlineLabel})}">Оплата до</div></td>
+                <td><span th:replace="~{fragments-cabinet :: attendancePill(${r.attendance})}"></span></td>
+                <td><div class="row-actions">
+                    <form method="post" th:if="${r.canMark}" th:action="@{/trainer/requests/{id}/attendance(id=${r.id})}">
+                        <input type="hidden" name="value" value="ATTENDED">
+                        <button class="btn btn-sm btn-soft" type="submit" th:text="#{attendance.ATTENDED}">Пришёл</button></form>
+                    <form method="post" th:if="${r.canMark}" th:action="@{/trainer/requests/{id}/attendance(id=${r.id})}">
+                        <input type="hidden" name="value" value="NO_SHOW">
+                        <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{attendance.NO_SHOW}">Не пришёл</button></form>
+                    <a class="btn btn-sm btn-outline-ink" th:if="${r.chatId != null}" th:href="@{/chat/{id}(id=${r.chatId})}" th:text="#{personal.toChat}">Чат</a>
+                </div></td>
+            </tr>
+            <tr th:if="${planned.isEmpty()}"><td colspan="6" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <p class="form-hint" th:text="#{trainer.requests.markHint}">Подсказка</p>
+
+        <!-- ===== История ===== -->
+        <h2 class="h4 mt-5 mb-3" th:text="#{trainer.requests.history}">История</h2>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{cabinet.when}">Когда</th><th th:text="#{personal.client}">Клиент</th><th th:text="#{admin.f.status}">Статус</th>
+                <th th:text="#{attendance.title}">Посещаемость</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${history.content}" class="is-muted">
+                <td><strong th:text="${r.dateLabel}">Пт</strong><div class="small" th:text="${r.timeLabel}">15:00–16:00</div></td>
+                <td th:text="${r.clientName}">Клиент</td>
+                <td><span th:replace="~{fragments-cabinet :: personalStatus(${r.status})}"></span>
+                    <div class="small" th:if="${r.declineReason != null}" th:text="${r.declineReason}">Причина</div></td>
+                <td><th:block th:if="${r.status.name() == 'COMPLETED'}"><span th:replace="~{fragments-cabinet :: attendancePill(${r.attendance})}"></span></th:block></td>
+                <td><div class="row-actions" th:if="${r.canMark}">
+                    <form method="post" th:action="@{/trainer/requests/{id}/attendance(id=${r.id})}">
+                        <input type="hidden" name="value" th:value="${r.attendance != null and r.attendance.name() == 'ATTENDED'} ? 'NO_SHOW' : 'ATTENDED'">
+                        <button class="btn btn-sm btn-soft" type="submit" th:text="#{attendance.change}">Изменить отметку</button></form>
+                </div></td>
+            </tr>
+            <tr th:if="${history.empty}"><td colspan="5" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${history.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, history.totalPages - 1)}" th:classappend="${i == history.number} ? 'active'">
+                <a class="page-link" th:href="@{/trainer/requests(page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

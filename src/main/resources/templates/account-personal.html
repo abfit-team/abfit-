@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{client.personal.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('personal')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{client.personal.title}">Персональные тренировки</h1>
+        <p th:text="#{client.personal.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <a class="btn btn-peach mb-3" th:href="@{/trainers}" th:text="#{client.personal.new}">Запросить тренировку</a>
+
+        <div class="session-card" th:each="r : ${requests.content}"
+             th:classappend="${r.status.name() == 'DECLINED' or r.status.name() == 'CANCELLED'} ? 'is-cancelled'">
+            <div class="session-when">
+                <div class="d" th:text="${r.dateLabel}">Пт, 7 ноября</div>
+                <div class="t" th:text="${r.timeLabel}">15:00–16:00</div>
+            </div>
+            <div class="session-info">
+                <h3><i class="bi me-1" th:classappend="${r.typeIcon}"></i><span th:text="${r.typeName}">Персональная</span></h3>
+                <div class="session-meta">
+                    <span><i class="bi bi-person"></i> <a th:href="@{/trainers/{id}(id=${r.trainerId})}" th:text="${r.trainerName}">Тренер</a></span>
+                    <span th:if="${r.hallName != null}"><i class="bi bi-geo-alt"></i> <span th:text="${r.hallName}">Зал</span></span>
+                </div>
+                <div class="small text-muted mt-1" th:if="${r.comment != null}"><i class="bi bi-chat-left-text"></i> <span th:text="${r.comment}">Комментарий</span></div>
+                <div class="small mt-1" th:if="${r.status.name() == 'SENT'}" th:text="#{personal.hint.SENT}">Ждём ответа тренера</div>
+                <div class="small mt-1" th:if="${r.status.name() == 'ACCEPTED'}">
+                    <span th:text="#{personal.hint.ACCEPTED.pay}">Тренер принял запрос.</span>
+                    <strong th:if="${r.payDeadlineLabel != null}" th:text="#{personal.payUntil(${r.payDeadlineLabel})}">Оплатить до …</strong>
+                </div>
+                <div class="small mt-1" th:if="${r.price != null and (r.status.name() == 'ACCEPTED' or r.status.name() == 'PAID')}">
+                    <strong th:text="#{personal.price}">Стоимость</strong>:
+                    <span th:text="${#numbers.formatDecimal(r.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">1 500 сом</span>
+                </div>
+                <div class="small text-danger mt-1" th:if="${r.status.name() == 'ACCEPTED' and r.price == null}" th:text="#{personal.noPrice}">Цена не назначена</div>
+                <div class="small mt-1" th:if="${r.status.name() == 'ACCEPTED' or r.status.name() == 'PAID'}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span th:text="#{personal.cancelRule(${cancelHours})}">Отмена не позже чем за N ч.</span>
+                </div>
+                <div class="small mt-1" th:if="${r.status.name() == 'PAID' and r.cancelDeadlineLabel != null and !r.cancelClosed}">
+                    <strong th:text="#{personal.cancelUntil(${r.cancelDeadlineLabel})}">Бесплатная отмена до …</strong>
+                </div>
+                <div class="small text-danger mt-1" th:if="${r.cancelClosed}" th:text="#{personal.cancelClosed}">Срок отмены прошёл</div>
+                <div class="small mt-1" th:if="${r.refundState == 'REFUNDED'}"><i class="bi bi-check-circle"></i> <span th:text="#{personal.refund.REFUNDED}">Деньги возвращены</span></div>
+                <div class="small text-danger mt-1" th:if="${r.refundState == 'MANUAL'}"><i class="bi bi-exclamation-circle"></i> <span th:text="#{personal.refund.MANUAL}">Возврат вручную</span></div>
+                <div class="notice mt-2" th:if="${r.canAnswerProposal}">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <strong th:text="#{personal.proposal.title}">Тренер предлагает другое время</strong>:
+                    <span th:text="${r.proposalLabel} + ', ' + #{personal.proposal.hall(${r.proposalHall})}">Пн, 5 янв, 18:00, зал</span>
+                    <div class="small text-muted mt-1" th:text="#{personal.proposal.hint}">Подсказка</div>
+                </div>
+                <div class="small text-danger mt-1" th:if="${r.declineReason != null}">
+                    <span th:text="#{personal.declineReason}">Причина отказа</span>: <span th:text="${r.declineReason}">Причина</span></div>
+            </div>
+            <div class="session-action">
+                <div class="mb-2"><span th:replace="~{fragments-cabinet :: personalStatus(${r.status})}"></span></div>
+                <div class="row-actions">
+                    <a class="btn btn-sm btn-soft" th:if="${r.chatId != null}" th:href="@{/chat/{id}(id=${r.chatId})}" th:text="#{personal.toChat}">Чат</a>
+                    <form method="post" th:if="${r.canAnswerProposal}" th:action="@{/account/personal/{id}/proposal/agree(id=${r.id})}">
+                        <button class="btn btn-sm btn-peach" type="submit" th:text="#{personal.proposal.agree}">Согласен</button></form>
+                    <form method="post" th:if="${r.canAnswerProposal}" th:action="@{/account/personal/{id}/proposal/reject(id=${r.id})}"
+                          th:data-confirm="#{personal.proposal.rejectConfirm}" onsubmit="return confirm(this.dataset.confirm)">
+                        <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{personal.proposal.reject}">Отказаться</button></form>
+                    <form method="post" th:if="${r.canPay}" th:action="@{/account/personal/{id}/pay(id=${r.id})}">
+                        <button class="btn btn-sm btn-peach" type="submit" th:text="#{personal.pay}">Оплатить</button></form>
+                    <form method="post" th:if="${r.canCancel}" th:action="@{/account/personal/{id}/cancel(id=${r.id})}"
+                          th:data-confirm="${r.status.name() == 'PAID'} ? #{personal.cancel.confirmPaid} : #{personal.cancel.confirm}"
+                          onsubmit="return confirm(this.dataset.confirm)">
+                        <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{personal.cancel}">Отменить</button></form>
+                </div>
+            </div>
+        </div>
+
+        <div class="notice" th:if="${requests.empty}">
+            <span th:text="#{client.personal.empty}">Запросов пока нет.</span>
+            <a class="ms-2" th:href="@{/trainers}" th:text="#{nav.trainers}">Тренеры</a>
+        </div>
+        <nav class="mt-3" th:if="${requests.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, requests.totalPages - 1)}" th:classappend="${i == requests.number} ? 'active'">
+                <a class="page-link" th:href="@{/account/personal(page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
