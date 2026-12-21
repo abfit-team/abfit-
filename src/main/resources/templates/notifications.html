@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{notifications.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{notifications.title}">Уведомления</h1>
+        <p th:text="#{notifications.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <div class="period-tabs">
+                <a th:href="@{/notifications(kind=${kind})}" th:classappend="${filter == 'all'} ? 'active'"
+                   th:text="#{notifications.filter.all(${totalCount})}">Все</a>
+                <a th:href="@{/notifications(filter='unread',kind=${kind})}" th:classappend="${filter == 'unread'} ? 'active'"
+                   th:text="#{notifications.filter.unread(${unreadCount})}">Непрочитанные</a>
+            </div>
+            <form method="get" th:action="@{/notifications}" class="d-flex gap-2 align-items-center" th:if="${!kinds.isEmpty()}">
+                <input type="hidden" name="filter" th:value="${filter}">
+                <select class="form-select form-select-sm" name="kind" onchange="this.form.submit()" th:attr="aria-label=#{notifications.kind}">
+                    <option value="" th:text="#{notifications.kind.any}">Все виды</option>
+                    <option th:each="k : ${kinds}" th:value="${k.code}" th:selected="${k.code == kind}" th:text="${k.label}">Вид</option>
+                </select>
+                <noscript><button class="btn btn-sm btn-soft" type="submit" th:text="#{admin.users.find}">Найти</button></noscript>
+            </form>
+            <form method="post" th:action="@{/notifications/read-all}" class="ms-auto" th:if="${unreadCount > 0}">
+                <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{notifications.readAll}">Отметить все прочитанными</button>
+            </form>
+        </div>
+
+        <div class="ab-card mb-2" th:each="n : ${items.content}" th:classappend="${!n.read} ? 'is-unread'">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="d-flex gap-3">
+                    <i class="bi fs-4" th:classappend="${n.icon}"></i>
+                    <div>
+                        <div th:classappend="${!n.read} ? 'fw-semibold'" th:text="${n.text}">Текст уведомления</div>
+                        <div class="small text-muted mt-1">
+                            <span th:text="${n.kindLabel}">Вид</span> · <span th:text="${n.timeLabel}">01.11.2026 12:00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-end">
+                    <span class="status-pill status-CREATED" th:unless="${n.read}" th:text="#{notifications.new}">Новое</span>
+                    <a class="btn btn-sm btn-soft" th:if="${n.link != null}" th:href="@{/notifications/{id}/open(id=${n.id})}" th:text="#{notifications.open}">Открыть</a>
+                    <form method="post" th:unless="${n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}">
+                        <input type="hidden" name="filter" th:value="${filter}">
+                        <input type="hidden" name="kind" th:value="${kind}">
+                        <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{notifications.read}">Прочитано</button></form>
+                </div>
+            </div>
+        </div>
+
+        <div class="notice" th:if="${items.empty}">
+            <span th:if="${filter == 'unread' or !#strings.isEmpty(kind)}" th:text="#{notifications.emptyFiltered}">Нет уведомлений по выбранным условиям.</span>
+            <span th:unless="${filter == 'unread' or !#strings.isEmpty(kind)}" th:text="#{notifications.empty}">Уведомлений пока нет.</span>
+        </div>
+        <nav class="mt-3" th:if="${items.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}" th:classappend="${i == items.number} ? 'active'">
+                <a class="page-link" th:href="@{/notifications(filter=${filter},kind=${kind},page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
