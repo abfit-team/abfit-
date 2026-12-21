@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.reports.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('reports')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.reports.title}">Отчёты</h1>
+        <p th:text="#{admin.reports.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <form class="row g-2 mb-3 align-items-end" method="get" th:action="@{/admin/reports}">
+            <div class="col-6 col-md-3"><label class="form-label small" for="from" th:text="#{admin.f.from}">С даты</label>
+                <input class="form-control" type="date" id="from" name="from" th:value="${from}"></div>
+            <div class="col-6 col-md-3"><label class="form-label small" for="to" th:text="#{admin.f.to}">По дату</label>
+                <input class="form-control" type="date" id="to" name="to" th:value="${to}"></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.reports.build}">Показать</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{/admin/reports}" th:text="#{admin.reports.last30}">Последние 30 дней</a></div>
+        </form>
+        <div class="alert alert-warning" th:if="${report.clamped}" th:text="#{admin.reports.clamped(${T(kg.abfit.service.ReportService).MAX_DAYS})}">Период сокращён.</div>
+
+        <!-- ===== Оплаты и доход ===== -->
+        <h2 class="h4 mt-4 mb-3" th:text="#{admin.reports.income}">Оплаты и доход</h2>
+        <div class="row g-3 mb-2">
+            <div class="col-6 col-lg-3"><div class="stat"><div class="n" th:text="${report.income.paidLabel}">0</div>
+                <div class="l" th:text="#{admin.reports.income.paid(${report.income.paidCount})}">Оплаты, сом</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="n" th:text="${report.income.refundedLabel}">0</div>
+                <div class="l" th:text="#{admin.reports.income.refunded(${report.income.refundCount})}">Возвраты, сом</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="n" th:text="${report.income.netLabel}">0</div>
+                <div class="l" th:text="#{admin.reports.income.net}">Доход, сом</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="n" th:text="${report.income.manualRefundPending}">0</div>
+                <div class="l" th:text="#{admin.reports.income.manual}">Ждут ручного возврата</div></div></div>
+        </div>
+        <p class="small text-muted" th:text="#{admin.reports.income.split(${report.income.membershipLabel},${report.income.personalLabel})}">Абонементы и персональные.</p>
+        <p class="small text-muted" th:text="#{admin.reports.income.rule}">Доход = оплаты минус возвраты.</p>
+
+        <!-- ===== Посещаемость ===== -->
+        <h2 class="h4 mt-4 mb-3" th:text="#{admin.reports.attendance}">Посещаемость</h2>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th></th><th th:text="#{admin.reports.att.total}">Всего</th><th th:text="#{attendance.ATTENDED}">Пришёл</th>
+                <th th:text="#{attendance.NO_SHOW}">Не пришёл</th><th th:text="#{attendance.none}">Не отмечено</th><th th:text="#{admin.reports.att.percent}">Явка, %</th></tr></thead>
+            <tbody>
+                <tr><td><strong th:text="#{admin.reports.att.group}">Групповые</strong></td>
+                    <td th:text="${report.attendance.group.total}">0</td><td th:text="${report.attendance.group.attended}">0</td>
+                    <td th:text="${report.attendance.group.noShow}">0</td><td th:text="${report.attendance.group.unmarked}">0</td>
+                    <td th:text="${report.attendance.group.attendedPercent} + '%'">0%</td></tr>
+                <tr><td><strong th:text="#{admin.reports.att.personal}">Персональные</strong></td>
+                    <td th:text="${report.attendance.personal.total}">0</td><td th:text="${report.attendance.personal.attended}">0</td>
+                    <td th:text="${report.attendance.personal.noShow}">0</td><td th:text="${report.attendance.personal.unmarked}">0</td>
+                    <td th:text="${report.attendance.personal.attendedPercent} + '%'">0%</td></tr>
+                <tr><td><strong th:text="#{admin.reports.att.all}">Итого</strong></td>
+                    <td th:text="${report.attendance.all.total}">0</td><td th:text="${report.attendance.all.attended}">0</td>
+                    <td th:text="${report.attendance.all.noShow}">0</td><td th:text="${report.attendance.all.unmarked}">0</td>
+                    <td th:text="${report.attendance.all.attendedPercent} + '%'">0%</td></tr>
+            </tbody>
+        </table></div>
+        <p class="small text-muted mt-2" th:text="#{admin.reports.att.rule}">Считаются занятия, которые уже начались.</p>
+
+        <!-- ===== Загруженность залов и времени ===== -->
+        <h2 class="h4 mt-4 mb-3" th:text="#{admin.reports.load}">Загруженность залов и времени</h2>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{admin.f.hall}">Зал</th><th th:text="#{admin.reports.load.group}">Групповых</th><th th:text="#{admin.reports.load.personal}">Персональных</th>
+                <th th:text="#{admin.reports.load.hours}">Часов</th><th th:text="#{admin.reports.load.booked}">Записей / мест</th><th th:text="#{admin.reports.load.fill}">Заполняемость</th></tr></thead>
+            <tbody>
+                <tr th:each="h : ${report.halls}">
+                    <td><strong th:text="${h.hall}">Зал</strong></td><td th:text="${h.groupSessions}">0</td><td th:text="${h.personalSessions}">0</td>
+                    <td th:text="${h.hoursLabel}">0,0</td><td th:text="${h.booked} + ' / ' + ${h.capacity}">0 / 0</td>
+                    <td><div class="report-bar"><span th:style="'width:' + ${h.fillPercent} + '%'"></span></div><span class="small" th:text="${h.fillPercent} + '%'">0%</span></td>
+                </tr>
+                <tr th:if="${report.halls.empty}"><td colspan="6" class="text-muted text-center" th:text="#{admin.reports.nodata}">Нет данных за период</td></tr>
+            </tbody>
+        </table></div>
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-6">
+                <h3 class="h6" th:text="#{admin.reports.load.byHour}">По времени начала</h3>
+                <div class="report-row" th:each="b : ${report.byHour}">
+                    <span class="report-label" th:text="${b.label}">18:00</span>
+                    <div class="report-bar"><span th:style="'width:' + ${b.percent} + '%'"></span></div>
+                    <span class="report-n" th:text="${b.count}">0</span></div>
+                <p class="small text-muted" th:if="${report.byHour.empty}" th:text="#{admin.reports.nodata}">Нет данных</p>
+            </div>
+            <div class="col-12 col-lg-6">
+                <h3 class="h6" th:text="#{admin.reports.load.byDay}">По дням недели</h3>
+                <div class="report-row" th:each="b : ${report.byWeekday}">
+                    <span class="report-label" th:text="${b.label}">Пн</span>
+                    <div class="report-bar"><span th:style="'width:' + ${b.percent} + '%'"></span></div>
+                    <span class="report-n" th:text="${b.count}">0</span></div>
+            </div>
+        </div>
+
+        <!-- ===== Популярные типы и тренеры ===== -->
+        <h2 class="h4 mt-4 mb-3" th:text="#{admin.reports.popular}">Популярные типы тренировок и тренеры</h2>
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <h3 class="h6" th:text="#{admin.reports.popular.types}">Типы тренировок</h3>
+                <div class="table-wrap"><table class="ab-table">
+                    <thead><tr><th th:text="#{admin.f.name}">Название</th><th th:text="#{admin.reports.popular.sessions}">Занятий</th>
+                        <th th:text="#{admin.reports.popular.bookings}">Записей</th><th th:text="#{admin.reports.popular.personal}">Персональных</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="t : ${report.types}"><td><strong th:text="${t.name}">Йога</strong></td><td th:text="${t.sessions}">0</td>
+                            <td th:text="${t.bookings}">0</td><td th:text="${t.personal}">0</td>
+                            <td style="min-width:90px"><div class="report-bar"><span th:style="'width:' + ${t.percent} + '%'"></span></div></td></tr>
+                        <tr th:if="${report.types.empty}"><td colspan="5" class="text-muted text-center" th:text="#{admin.reports.nodata}">Нет данных</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <h3 class="h6" th:text="#{admin.reports.popular.trainers}">Тренеры</h3>
+                <div class="table-wrap"><table class="ab-table">
+                    <thead><tr><th th:text="#{admin.f.name}">Имя</th><th th:text="#{admin.reports.popular.sessions}">Занятий</th>
+                        <th th:text="#{admin.reports.popular.bookings}">Записей</th><th th:text="#{admin.reports.popular.personal}">Персональных</th>
+                        <th th:text="#{admin.reports.popular.rating}">Рейтинг</th></tr></thead>
+                    <tbody>
+                        <tr th:each="t : ${report.trainers}"><td><strong th:text="${t.name}">Тренер</strong></td><td th:text="${t.sessions}">0</td>
+                            <td th:text="${t.bookings}">0</td><td th:text="${t.personal}">0</td>
+                            <td th:text="${t.rating != null} ? ${t.rating} + ' (' + ${t.reviews} + ')' : '—'">4,8 (12)</td></tr>
+                        <tr th:if="${report.trainers.empty}"><td colspan="5" class="text-muted text-center" th:text="#{admin.reports.nodata}">Нет данных</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
