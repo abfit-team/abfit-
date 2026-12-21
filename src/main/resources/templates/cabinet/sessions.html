@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{cabinet.sessions.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<th:block th:if="${cabinet == 'admin'}"><div th:replace="~{fragments-cabinet :: adminNav('sessions')}"></div></th:block>
+<th:block th:if="${cabinet == 'trainer'}"><div th:replace="~{fragments-cabinet :: trainerNav('sessions')}"></div></th:block>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{cabinet.sessions.title}">Занятия</h1>
+        <p th:text="#{cabinet.sessions.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <a class="btn btn-peach" th:href="@{|${base}/new|}" th:text="#{cabinet.sessions.new}">Новое занятие</a>
+            <div class="period-tabs ms-auto">
+                <a th:href="@{${base}(trainer=${fTrainer},type=${fType},hall=${fHall},status=${fStatus},from=${fFrom},to=${fTo})}" th:classappend="${!past} ? 'active'" th:text="#{cabinet.period.upcoming}">Ближайшие</a>
+                <a th:href="@{${base}(period='past',trainer=${fTrainer},type=${fType},hall=${fHall},status=${fStatus},from=${fFrom},to=${fTo})}" th:classappend="${past} ? 'active'" th:text="#{cabinet.period.past(${pastDays})}">Прошедшие</a>
+            </div>
+        </div>
+        <form class="row g-2 mb-3" method="get" th:action="@{${base}}" th:if="${cabinet == 'admin'}">
+            <input type="hidden" name="period" th:value="${past ? 'past' : 'upcoming'}">
+            <div class="col-6 col-md-3">
+                <select class="form-select" name="trainer" th:attr="aria-label=#{cabinet.trainer}">
+                    <option value="" th:text="#{admin.filter.anyTrainer}">Все тренеры</option>
+                    <option th:each="o : ${trainerOptions}" th:value="${o.id}" th:selected="${#strings.equals(fTrainer, '' + o.id)}" th:text="${o.name}">Тренер</option>
+                </select></div>
+            <div class="col-6 col-md-3">
+                <select class="form-select" name="type" th:attr="aria-label=#{cabinet.what}">
+                    <option value="" th:text="#{admin.filter.anyType}">Все типы</option>
+                    <option th:each="o : ${typeOptions}" th:value="${o.id}" th:selected="${#strings.equals(fType, '' + o.id)}" th:text="${o.name}">Тип</option>
+                </select></div>
+            <div class="col-6 col-md-3">
+                <select class="form-select" name="hall" th:attr="aria-label=#{admin.f.hall}">
+                    <option value="" th:text="#{admin.filter.anyHall}">Все залы</option>
+                    <option th:each="o : ${hallOptions}" th:value="${o.id}" th:selected="${#strings.equals(fHall, '' + o.id)}" th:text="${o.name}">Зал</option>
+                </select></div>
+            <div class="col-6 col-md-3">
+                <select class="form-select" name="status" th:attr="aria-label=#{admin.f.status}">
+                    <option value="" th:text="#{admin.filter.anyState}">Любой статус</option>
+                    <option th:each="st : ${statuses}" th:value="${st.name()}" th:selected="${st.name() == fStatus}" th:text="#{|session.status.${st}|}">Статус</option>
+                </select></div>
+            <div class="col-6 col-md-3"><input class="form-control" type="date" name="from" th:value="${fFrom}" th:attr="aria-label=#{admin.f.from}"></div>
+            <div class="col-6 col-md-3"><input class="form-control" type="date" name="to" th:value="${fTo}" th:attr="aria-label=#{admin.f.to}"></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.users.find}">Найти</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{${base}}" th:text="#{admin.filter.reset}">Сбросить</a></div>
+        </form>
+        <p class="form-hint" th:if="${past}" th:text="#{cabinet.period.pastHint}">Откройте занятие, чтобы отметить посещаемость.</p>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{cabinet.when}">Когда</th><th th:text="#{cabinet.what}">Занятие</th><th th:text="#{admin.f.hall}">Зал</th><th th:if="${cabinet == 'admin'}" th:text="#{cabinet.trainer}">Тренер</th><th th:text="#{cabinet.seats}">Места</th><th></th></tr></thead>
+            <tbody>
+                <tr th:each="s : ${sessions.content}" th:classappend="${s.cancelled} ? 'is-muted'">
+                    <td><strong th:text="${s.dateLabel}">Пт, 7 ноября</strong><div class="small" th:text="${s.timeLabel}">18:00–19:00</div></td>
+                    <td><i class="bi me-1" th:classappend="${s.typeIcon}"></i><span th:text="${s.typeName}">Йога</span>
+                        <span class="status-pill status-CANCELLED ms-1" th:if="${s.cancelled}" th:text="#{cabinet.cancelled}">Отменено</span></td>
+                    <td th:text="${s.hallName}">Зал</td>
+                    <td th:if="${cabinet == 'admin'}" th:text="${s.trainerName}">Тренер</td>
+                    <td th:text="${s.booked} + ' / ' + ${s.capacity}">3 / 15</td>
+                    <td><div class="row-actions">
+                        <a class="btn btn-sm btn-outline-ink" th:href="@{|${base}/${s.id}|}"
+                           th:text="${past and cabinet == 'trainer' and !s.cancelled} ? #{cabinet.attendance} : #{cabinet.roster}">Список</a>
+                        <th:block th:if="${!s.cancelled and !past}">
+                        <a class="btn btn-sm btn-soft" th:href="@{|${base}/${s.id}/edit|}" th:text="#{cabinet.move}">Перенести</a>
+                        <form method="post" th:action="@{|${base}/${s.id}/cancel|}" th:data-confirm="#{cabinet.cancel.confirm}" onsubmit="return confirm(this.dataset.confirm)">
+                            <button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{cabinet.cancel}">Отменить</button></form>
+                        </th:block>
+                    </div></td>
+                </tr>
+                <tr th:if="${sessions.empty}"><td colspan="6" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${sessions.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, sessions.totalPages - 1)}" th:classappend="${i == sessions.number} ? 'active'">
+                <a class="page-link" th:href="@{${base}(page=${i},period=${past ? 'past' : 'upcoming'},trainer=${fTrainer},type=${fType},hall=${fHall},status=${fStatus},from=${fFrom},to=${fTo})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

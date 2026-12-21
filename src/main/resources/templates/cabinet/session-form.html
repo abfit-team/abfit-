@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{cabinet.sessions.form})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<th:block th:if="${cabinet == 'admin'}"><div th:replace="~{fragments-cabinet :: adminNav('sessions')}"></div></th:block>
+<th:block th:if="${cabinet == 'trainer'}"><div th:replace="~{fragments-cabinet :: trainerNav('sessions')}"></div></th:block>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="${editing} ? #{cabinet.sessions.edit} : #{cabinet.sessions.new}">Занятие</h1>
+        <p th:if="${editing}"><strong th:text="${sessionTitle}">Йога</strong> · <span th:text="${sessionTrainer}">Тренер</span></p>
+        <p th:unless="${editing}" th:text="#{cabinet.sessions.formLead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div class="row"><div class="col-lg-7">
+        <div class="ab-card">
+            <form method="post" th:action="${editing} ? @{|${base}/${sessionId}/edit|} : @{${base}}" th:object="${form}" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                <div class="mb-3" th:if="${!editing}">
+                    <label class="form-label" for="typeId" th:text="#{cabinet.what}">Занятие</label>
+                    <select class="form-select" id="typeId" th:field="*{typeId}">
+                        <option value="" th:text="#{admin.choose}">Выберите</option>
+                        <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}">Йога</option>
+                    </select>
+                    <div class="field-error" th:if="${#fields.hasErrors('typeId')}" th:errors="*{typeId}">Ошибка</div>
+                </div>
+                <input type="hidden" th:if="${editing}" th:field="*{typeId}">
+                <div class="mb-3" th:if="${admin and !editing}">
+                    <label class="form-label" for="trainerId" th:text="#{cabinet.trainer}">Тренер</label>
+                    <select class="form-select" id="trainerId" th:field="*{trainerId}">
+                        <option value="" th:text="#{admin.choose}">Выберите</option>
+                        <option th:each="t : ${trainers}" th:value="${t.id}" th:text="${t.name}">Тренер</option>
+                    </select>
+                    <div class="field-error" th:if="${#fields.hasErrors('trainerId')}" th:errors="*{trainerId}">Ошибка</div>
+                </div>
+                <input type="hidden" th:if="${editing}" th:field="*{trainerId}">
+                <div class="mb-3">
+                    <label class="form-label" for="hallId" th:text="#{admin.f.hall}">Зал</label>
+                    <select class="form-select" id="hallId" th:field="*{hallId}">
+                        <option value="" th:text="#{admin.choose}">Выберите</option>
+                        <option th:each="h : ${halls}" th:value="${h.id}" th:text="${h.name} + ' (' + ${h.capacity} + ')'">Зал</option>
+                    </select>
+                    <div class="field-error" th:if="${#fields.hasErrors('hallId')}" th:errors="*{hallId}">Ошибка</div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7"><label class="form-label" for="start" th:text="#{cabinet.start}">Начало</label>
+                        <input type="datetime-local" class="form-control" id="start" th:field="*{start}">
+                        <div class="form-hint" th:text="#{cabinet.start.hint}">Местное время зала</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('start')}" th:errors="*{start}">Ошибка</div></div>
+                    <div class="col-md-5"><label class="form-label" for="durationMinutes" th:text="#{cabinet.duration}">Длительность, мин</label>
+                        <input type="number" class="form-control" id="durationMinutes" min="15" max="240" th:field="*{durationMinutes}">
+                        <div class="field-error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}">Ошибка</div></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7"><label class="form-label" for="level" th:text="#{schedule.filter.level}">Уровень</label>
+                        <select class="form-select" id="level" th:field="*{level}">
+                            <option th:each="l : ${levels}" th:value="${l}" th:text="#{|level.${l}|}">Новичок</option>
+                        </select><div class="field-error" th:if="${#fields.hasErrors('level')}" th:errors="*{level}">Ошибка</div></div>
+                    <div class="col-md-5"><label class="form-label" for="capacity" th:text="#{cabinet.capacity}">Мест</label>
+                        <input type="number" class="form-control" id="capacity" min="1" th:field="*{capacity}">
+                        <div class="field-error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}">Ошибка</div></div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-peach" type="submit" th:text="#{admin.form.save}">Сохранить</button>
+                    <a class="btn btn-outline-ink" th:href="@{${base}}" th:text="#{admin.form.cancel}">Отмена</a>
+                </div>
+            </form>
+        </div></div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

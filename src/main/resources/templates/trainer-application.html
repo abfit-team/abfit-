@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{apply.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('home')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{apply.title}">Заголовок</h1>
+        <p th:text="#{apply.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row"><div class="col-lg-7"><div class="ab-card">
+            <form method="post" enctype="multipart/form-data" th:action="@{/account/trainer-application}" th:object="${form}" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="specialization" th:text="#{trainer.specialization}">Специализация</label>
+                    <input class="form-control" id="specialization" maxlength="150" th:field="*{specialization}"><div class="field-error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="experienceYears" th:text="#{trainer.experienceYears}">Стаж, лет</label>
+                    <input type="number" min="0" max="60" class="form-control" id="experienceYears" th:field="*{experienceYears}"><div class="field-error" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="about" th:text="#{trainer.about}">О себе</label>
+                    <textarea class="form-control" rows="4" id="about" th:field="*{about}"></textarea><div class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}">Ошибка</div></div>
+                <div class="mb-3"><label class="form-label" for="document" th:text="#{trainer.document}">Документ</label>
+                    <input type="file" class="form-control" id="document" name="document" accept=".pdf,.jpg,.jpeg,.png">
+                    <div class="form-hint" th:text="#{trainer.document.hint}">PDF, JPG или PNG</div><div class="field-error" th:if="${#fields.hasErrors('document')}" th:errors="*{document}">Ошибка</div></div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-peach" type="submit" th:text="#{apply.submit}">Отправить заявку</button>
+                    <a class="btn btn-outline-ink" th:href="@{/account}" th:text="#{admin.form.cancel}">Отмена</a>
+                </div>
+            </form>
+        </div></div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

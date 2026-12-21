@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.categories.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('categories')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.categories.title}">Заголовок</h1>
+        <p th:text="#{admin.categories.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-4">
+            <div class="col-lg-8 order-2 order-lg-1">
+                <div class="table-wrap"><table class="ab-table">
+                    <thead><tr><th th:text="#{admin.f.name}">x</th><th th:text="#{admin.f.order}">x</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td><strong th:text="${c.name}">Категория</strong><div class="small text-muted" th:text="${c.description}"></div></td>
+                            <td th:text="${c.sortOrder}">1</td>
+                            <td><div class="row-actions">
+                                <a class="btn btn-sm btn-soft" th:href="@{/admin/categories(edit=${c.id})}" th:text="#{admin.edit}">Изменить</a>
+                                <form method="post" th:action="@{/admin/categories/{id}/delete(id=${c.id})}" onsubmit="return confirm('OK?')"><button class="btn btn-sm btn-danger-soft" type="submit" th:text="#{admin.delete}">Удалить</button></form>
+                            </div></td>
+                        </tr>
+                        <tr th:if="${categories.isEmpty()}"><td colspan="3" class="text-muted text-center" th:text="#{admin.empty}">Пусто</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <div class="col-lg-4 order-1 order-lg-2">
+                <div class="ab-card">
+                    <h2 class="h5 mb-3" th:text="${form.id == null} ? #{admin.form.new} : #{admin.form.edit}">Новая запись</h2>
+                    <form method="post" th:action="@{/admin/categories}" th:object="${form}" novalidate>
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div></div>
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3">
+                            <label class="form-label" for="name" th:text="#{admin.f.name}">Поле</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}" maxlength="80">
+                            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description" th:text="#{admin.f.description}">Поле</label>
+                            <textarea class="form-control" rows="3" id="description" th:field="*{description}"></textarea>
+                            <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="sortOrder" th:text="#{admin.f.order}">Поле</label>
+                            <input type="number" class="form-control" id="sortOrder" th:field="*{sortOrder}" min="0">
+                            <div class="field-error" th:if="${#fields.hasErrors('sortOrder')}" th:errors="*{sortOrder}">Ошибка</div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-peach" th:text="#{admin.form.save}">Сохранить</button>
+                            <a class="btn btn-outline-ink" th:if="${form.id != null}" th:href="@{/admin/categories}" th:text="#{admin.form.cancel}">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Вкладки админ-панели -->
+<div th:fragment="adminNav(active)" class="cabinet-nav">
+    <div class="container">
+        <a th:href="@{/admin}" th:classappend="${active == 'home'} ? 'active'" th:text="#{admin.nav.home}">Обзор</a>
+        <a th:href="@{/admin/applications}" th:classappend="${active == 'applications'} ? 'active'" th:text="#{admin.nav.applications}">Заявки</a>
+        <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'" th:text="#{admin.nav.users}">Пользователи</a>
+        <a th:href="@{/admin/sessions}" th:classappend="${active == 'sessions'} ? 'active'" th:text="#{admin.nav.sessions}">Расписание</a>
+        <a th:href="@{/admin/halls}" th:classappend="${active == 'halls'} ? 'active'" th:text="#{admin.nav.halls}">Залы</a>
+        <a th:href="@{/admin/equipment}" th:classappend="${active == 'equipment'} ? 'active'" th:text="#{admin.nav.equipment}">Инвентарь</a>
+        <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'" th:text="#{admin.nav.categories}">Категории</a>
+        <a th:href="@{/admin/types}" th:classappend="${active == 'types'} ? 'active'" th:text="#{admin.nav.types}">Типы тренировок</a>
+        <a th:href="@{/admin/memberships}" th:classappend="${active == 'memberships'} ? 'active'" th:text="#{admin.nav.memberships}">Абонементы</a>
+        <a th:href="@{/admin/discounts}" th:classappend="${active == 'discounts'} ? 'active'" th:text="#{admin.nav.discounts}">Скидки</a>
+        <a th:href="@{/admin/payments}" th:classappend="${active == 'payments'} ? 'active'" th:text="#{admin.nav.payments}">Платежи</a>
+        <a th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'active'" th:text="#{admin.nav.reviews}">Отзывы</a>
+        <a th:href="@{/admin/complaints}" th:classappend="${active == 'complaints'} ? 'active'" th:text="#{admin.nav.complaints}">Жалобы</a>
+        <a th:href="@{/admin/custom-requests}" th:classappend="${active == 'custom'} ? 'active'" th:text="#{admin.nav.custom}">Индивидуальные</a>
+        <a th:href="@{/admin/personal-attendance}" th:classappend="${active == 'attendance'} ? 'active'" th:text="#{admin.nav.attendance}">Посещаемость</a>
+        <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'" th:text="#{admin.nav.reports}">Отчёты</a>
+        <a th:href="@{/admin/settings}" th:classappend="${active == 'settings'} ? 'active'" th:text="#{admin.nav.settings}">Настройки</a>
+        <a th:href="@{/admin/audit}" th:classappend="${active == 'audit'} ? 'active'" th:text="#{admin.nav.audit}">Журнал</a>
+    </div>
+</div>
+
+<!-- Вкладки кабинета тренера -->
+<div th:fragment="trainerNav(active)" class="cabinet-nav">
+    <div class="container">
+        <a th:href="@{/trainer}" th:classappend="${active == 'home'} ? 'active'" th:text="#{trainer.nav.home}">Обзор</a>
+        <a th:href="@{/trainer/sessions}" th:classappend="${active == 'sessions'} ? 'active'" th:text="#{trainer.nav.sessions}">Мои занятия</a>
+        <a th:href="@{/trainer/requests}" th:classappend="${active == 'requests'} ? 'active'" th:text="#{trainer.nav.requests}">Персональные</a>
+        <a th:href="@{/chat}" th:classappend="${active == 'chat'} ? 'active'"><span th:text="#{nav.chat}">Чат</span>
+            <span class="count-badge" th:if="${chatUnread != null and chatUnread > 0}" th:text="${chatUnread}">2</span></a>
+        <a th:href="@{/trainer/reviews}" th:classappend="${active == 'reviews'} ? 'active'" th:text="#{trainer.nav.reviews}">Отзывы</a>
+        <a th:href="@{/trainer/profile}" th:classappend="${active == 'profile'} ? 'active'" th:text="#{trainer.nav.profile}">Профиль</a>
+    </div>
+</div>
+
+<!-- Вкладки кабинета клиента -->
+<div th:fragment="clientNav(active)" class="cabinet-nav">
+    <div class="container">
+        <a th:href="@{/account}" th:classappend="${active == 'home'} ? 'active'" th:text="#{client.nav.home}">Кабинет</a>
+        <a th:href="@{/account/schedule}" th:classappend="${active == 'schedule'} ? 'active'" th:text="#{client.nav.schedule}">Моё расписание</a>
+        <a th:href="@{/account/memberships}" th:classappend="${active == 'memberships'} ? 'active'" th:text="#{client.nav.memberships}">Абонементы</a>
+        <a th:href="@{/account/personal}" th:classappend="${active == 'personal'} ? 'active'" th:text="#{client.nav.personal}">Персональные</a>
+        <a th:href="@{/chat}" th:classappend="${active == 'chat'} ? 'active'"><span th:text="#{nav.chat}">Чат</span>
+            <span class="count-badge" th:if="${chatUnread != null and chatUnread > 0}" th:text="${chatUnread}">2</span></a>
+        <a th:href="@{/account/reviews}" th:classappend="${active == 'reviews'} ? 'active'" th:text="#{client.nav.reviews}">Отзывы</a>
+        <a th:href="@{/account/payments}" th:classappend="${active == 'payments'} ? 'active'" th:text="#{client.nav.payments}">Платежи</a>
+    </div>
+</div>
+
+<!-- Звёзды рейтинга: n закрашенных из 5 -->
+<span th:fragment="stars(n)" class="stars" th:title="${n} + ' / 5'"><i th:each="i : ${#numbers.sequence(1, 5)}" class="bi"
+        th:classappend="${i <= n} ? 'bi-star-fill text-warning' : 'bi-star text-muted'"></i></span>
+
+<!-- Статус запроса персональной тренировки -->
+<span th:fragment="personalStatus(st)" class="status-pill" th:classappend="'status-' + ${st}"
+      th:text="#{|personal.status.${st}|}">Отправлен</span>
+
+<!-- Отметка посещаемости -->
+<span th:fragment="attendancePill(a)" class="status-pill" th:classappend="${a == null} ? 'status-NONE' : 'status-' + ${a}"
+      th:text="${a == null} ? #{attendance.none} : #{|attendance.${a}|}">Не отмечено</span>
+
+<!-- Общие ошибки формы -->
+<div th:fragment="formErrors" class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div>
+</div>
+
+</body>
+</html>
