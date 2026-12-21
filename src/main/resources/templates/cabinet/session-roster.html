@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{roster.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<th:block th:if="${cabinet == 'admin'}"><div th:replace="~{fragments-cabinet :: adminNav('sessions')}"></div></th:block>
+<th:block th:if="${cabinet == 'trainer'}"><div th:replace="~{fragments-cabinet :: trainerNav('sessions')}"></div></th:block>
+<header class="page-head">
+    <div class="container">
+        <h1><i class="bi me-1" th:classappend="${roster.session.typeIcon}"></i><span th:text="${roster.session.typeName}">Йога</span></h1>
+        <p><strong th:text="${roster.session.dateLabel}">Пт, 7 ноября</strong>, <span th:text="${roster.session.timeLabel}">18:00–19:00</span> ·
+            <span th:text="${roster.session.hallName}">Зал</span> · <span th:text="${roster.session.trainerName}">Тренер</span>
+            <span class="status-pill status-CANCELLED ms-1" th:if="${roster.session.cancelled}" th:text="#{cabinet.cancelled}">Отменено</span></p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <a class="small fw-bold d-inline-block mb-3" th:href="@{${base}(period=${roster.started ? 'past' : 'upcoming'})}">
+            <i class="bi bi-arrow-left"></i> <span th:text="#{roster.back}">К занятиям</span></a>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="h4 mb-0"><span th:text="#{roster.clients}">Записавшиеся</span>
+                <span class="chip ms-1" th:text="${roster.clients.size()} + ' / ' + ${roster.session.capacity}">3 / 15</span></h2>
+            <span class="form-hint m-0" th:text="#{roster.privacy}">Тренер видит только имя и цель</span>
+        </div>
+
+        <form method="post" th:action="@{/trainer/sessions/{id}/attendance(id=${roster.session.id})}">
+            <div class="table-wrap"><table class="ab-table">
+                <thead><tr><th>#</th><th th:text="#{personal.client}">Клиент</th><th th:text="#{roster.goal}">Цель тренировок</th>
+                    <th th:text="#{attendance.title}">Посещаемость</th></tr></thead>
+                <tbody>
+                <tr th:each="c, it : ${roster.clients}">
+                    <td th:text="${it.count}">1</td>
+                    <td><strong th:text="${c.clientName}">Клиент</strong></td>
+                    <td th:text="${c.goal != null} ? ${c.goal} : '—'">Цель</td>
+                    <td>
+                        <div class="att-choice" th:if="${roster.canMark}">
+                            <input class="btn-check" type="radio" th:name="|a_${c.bookingId}|" th:id="|att-${c.bookingId}-yes|" value="ATTENDED"
+                                   th:checked="${c.attendance != null and c.attendance.name() == 'ATTENDED'}">
+                            <label class="btn btn-sm btn-att-yes" th:for="|att-${c.bookingId}-yes|" th:text="#{attendance.ATTENDED}">Пришёл</label>
+                            <input class="btn-check" type="radio" th:name="|a_${c.bookingId}|" th:id="|att-${c.bookingId}-no|" value="NO_SHOW"
+                                   th:checked="${c.attendance != null and c.attendance.name() == 'NO_SHOW'}">
+                            <label class="btn btn-sm btn-att-no" th:for="|att-${c.bookingId}-no|" th:text="#{attendance.NO_SHOW}">Не пришёл</label>
+                        </div>
+                        <th:block th:unless="${roster.canMark}"><span th:replace="~{fragments-cabinet :: attendancePill(${c.attendance})}"></span></th:block>
+                    </td>
+                </tr>
+                <tr th:if="${roster.clients.isEmpty()}"><td colspan="4" class="text-muted text-center" th:text="#{roster.empty}">Никто не записан</td></tr>
+                </tbody>
+            </table></div>
+
+            <div class="mt-3" th:if="${roster.canMark and !roster.clients.isEmpty()}">
+                <button class="btn btn-peach" type="submit" th:text="#{attendance.save}">Сохранить отметки</button>
+                <span class="form-hint ms-2" th:text="#{attendance.saveHint(${markWindowDays})}">Подсказка</span>
+            </div>
+        </form>
+        <div class="notice mt-3" th:if="${!roster.canMark and cabinet == 'trainer'}">
+            <span th:if="${roster.session.cancelled}" th:text="#{attendance.error.cancelled}">Отменено</span>
+            <span th:if="${!roster.session.cancelled and !roster.started}" th:text="#{roster.notStarted}">Отметить можно после начала</span>
+            <span th:if="${!roster.session.cancelled and roster.started}" th:text="#{attendance.error.tooLate(${markWindowDays})}">Поздно</span>
+        </div>
+        <!-- Администратор: исправление посещаемости с обязательной причиной (ТЗ 4.4); пишется в журнал -->
+        <form method="post" class="mt-4" th:if="${cabinet == 'admin' and roster.started and !roster.session.cancelled and !roster.clients.isEmpty()}"
+              th:action="@{/admin/sessions/{id}/attendance(id=${roster.session.id})}">
+            <h2 class="h5" th:text="#{attendance.fix.title}">Исправить посещаемость</h2>
+            <div class="table-wrap"><table class="ab-table">
+                <tbody>
+                <tr th:each="c : ${roster.clients}">
+                    <td><strong th:text="${c.clientName}">Клиент</strong></td>
+                    <td>
+                        <select class="form-select form-select-sm" th:name="|a_${c.bookingId}|">
+                            <option value="" th:text="#{attendance.fix.keep}">Без изменений</option>
+                            <option value="ATTENDED" th:selected="${c.attendance != null and c.attendance.name() == 'ATTENDED'}" th:text="#{attendance.ATTENDED}">Пришёл</option>
+                            <option value="NO_SHOW" th:selected="${c.attendance != null and c.attendance.name() == 'NO_SHOW'}" th:text="#{attendance.NO_SHOW}">Не пришёл</option>
+                        </select>
+                    </td>
+                </tr>
+                </tbody>
+            </table></div>
+            <label class="form-label mt-3" for="reason" th:text="#{attendance.fix.reason}">Причина исправления</label>
+            <input class="form-control" id="reason" name="reason" maxlength="200" required>
+            <button class="btn btn-peach mt-3" type="submit" th:text="#{attendance.fix.save}">Сохранить исправление</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
