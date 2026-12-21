@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.reviews.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('reviews')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.reviews.title}">Заголовок</h1>
+        <p th:text="#{admin.reviews.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm" th:each="s : ${#strings.arraySplit('PENDING,PUBLISHED,REJECTED,ALL', ',')}"
+               th:classappend="${status == s} ? 'btn-peach' : 'btn-outline-ink'" th:href="@{/admin/reviews(status=${s},q=${q},rating=${rating},trainer=${trainer})}"
+               th:text="#{|admin.reviews.filter.${s}|}">Фильтр</a>
+        </div>
+        <form class="row g-2 mb-3" method="get" th:action="@{/admin/reviews}">
+            <input type="hidden" name="status" th:value="${status}">
+            <div class="col-12 col-md-4"><input class="form-control" type="search" name="q" th:value="${q}" th:placeholder="#{admin.reviews.search}"></div>
+            <div class="col-6 col-md-3">
+                <select class="form-select" name="trainer" th:attr="aria-label=#{review.col.trainer}">
+                    <option value="" th:text="#{admin.filter.anyTrainer}">Все тренеры</option>
+                    <option th:each="t : ${trainers}" th:value="${t.id}" th:selected="${#strings.equals(trainer, '' + t.id)}" th:text="${t.name}">Тренер</option>
+                </select></div>
+            <div class="col-6 col-md-2">
+                <select class="form-select" name="rating" th:attr="aria-label=#{review.col.rating}">
+                    <option value="" th:text="#{admin.filter.anyRating}">Любая оценка</option>
+                    <option th:each="n : ${#numbers.sequence(5, 1, -1)}" th:value="${n}" th:selected="${#strings.equals(rating, '' + n)}" th:text="${n} + ' ★'">5</option>
+                </select></div>
+            <div class="col-auto"><button class="btn btn-peach" type="submit" th:text="#{admin.users.find}">Найти</button></div>
+            <div class="col-auto"><a class="btn btn-outline-ink" th:href="@{/admin/reviews(status=${status})}" th:text="#{admin.filter.reset}">Сбросить</a></div>
+        </form>
+        <div class="table-wrap"><table class="ab-table">
+            <thead><tr><th th:text="#{review.col.client}">Клиент</th><th th:text="#{review.col.trainer}">Тренер</th>
+                <th th:text="#{review.col.lesson}">Занятие</th><th th:text="#{review.col.rating}">Оценка</th>
+                <th th:text="#{review.col.text}">Текст</th><th th:text="#{payment.statusCol}">Статус</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${items.content}">
+                <td th:text="${r.clientName}">Клиент</td>
+                <td th:text="${r.trainerName}">Тренер</td>
+                <td class="small" th:text="${r.lesson}">Занятие</td>
+                <td><span th:replace="~{fragments-cabinet :: stars(${r.rating})}"></span></td>
+                <td th:text="${r.text != null} ? ${r.text} : '—'">Текст</td>
+                <td><span class="status-pill" th:classappend="'status-' + ${r.status}" th:text="#{|review.status.${r.status}|}">Ожидает</span>
+                    <div class="small text-muted" th:if="${r.moderationNote != null}" th:text="${r.moderationNote}"></div></td>
+                <td th:if="${r.status.name() == 'PENDING'}">
+                    <form method="post" th:action="@{/admin/reviews/{id}/publish(id=${r.id})}" class="d-inline">
+                        <button class="btn btn-sm btn-peach" type="submit" th:text="#{review.publish}">Опубликовать</button></form>
+                    <form method="post" th:action="@{/admin/reviews/{id}/reject(id=${r.id})}" class="mt-1">
+                        <input class="form-control form-control-sm mb-1" name="note" maxlength="300" th:placeholder="#{review.reject.reason}">
+                        <button class="btn btn-sm btn-outline-ink" type="submit" th:text="#{review.reject}">Отклонить</button></form>
+                </td>
+                <td th:unless="${r.status.name() == 'PENDING'}"></td>
+            </tr>
+            <tr th:if="${items.empty}"><td colspan="7" class="text-center text-muted" th:text="#{admin.empty}">Ничего нет</td></tr>
+            </tbody>
+        </table></div>
+        <nav class="mt-3" th:if="${items.totalPages > 1}"><ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}" th:classappend="${i == items.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/reviews(status=${status},q=${q},rating=${rating},trainer=${trainer},page=${i})}" th:text="${i + 1}">1</a></li>
+        </ul></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

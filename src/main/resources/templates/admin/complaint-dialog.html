@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.complaints.dialog})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: adminNav('complaints')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{admin.complaints.dialog}">Заголовок</h1>
+        <p th:text="#{admin.complaints.privacy}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <a class="small fw-bold d-inline-block mb-3" th:href="@{/admin/complaints}"><i class="bi bi-arrow-left"></i>
+            <span th:text="#{admin.complaints.back}">К жалобам</span></a>
+        <div class="notice mb-3">
+            <strong th:text="#{complaint.col.reporter}">Заявитель</strong>: <span th:text="${dialog.complaint.reporterName}">Имя</span>.
+            <strong th:text="#{complaint.col.reason}">Причина</strong>: <span th:text="${dialog.complaint.reason != null} ? ${dialog.complaint.reason} : '—'">—</span>.
+            <span th:text="#{complaint.participants(${dialog.clientName}, ${dialog.trainerName})}">Участники</span>
+        </div>
+        <div class="ab-card mb-2" th:each="m : ${dialog.messages}" th:classappend="${m.highlighted} ? 'border-danger'">
+            <div class="d-flex justify-content-between"><strong th:text="${m.senderName}">Автор</strong>
+                <span class="small text-muted" th:text="${m.dateLabel}">01.12.2026 10:00</span></div>
+            <div th:text="${m.text}">Текст</div>
+            <div class="small text-danger" th:if="${m.highlighted}" th:text="#{complaint.flagged}">Жалоба на это сообщение</div>
+        </div>
+        <div th:if="${dialog.complaint.status.name() == 'PENDING'}" class="mt-3 d-flex gap-2">
+            <form method="post" th:action="@{/admin/complaints/{id}/accept(id=${dialog.complaint.id})}">
+                <button class="btn btn-peach" type="submit" th:text="#{complaint.accept}">Принять</button></form>
+            <form method="post" th:action="@{/admin/complaints/{id}/reject(id=${dialog.complaint.id})}">
+                <button class="btn btn-outline-ink" type="submit" th:text="#{complaint.reject}">Отклонить</button></form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

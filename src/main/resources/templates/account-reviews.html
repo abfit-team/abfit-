@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{review.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments-cabinet :: clientNav('reviews')}"></div>
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{review.title}">Отзывы</h1>
+        <p th:text="#{review.lead}">Описание</p>
+    </div>
+</header>
+<main class="section">
+    <div class="container">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h2 class="h5 mb-3" th:text="#{review.write}">Оставить отзыв</h2>
+                <div class="ab-card mb-3" th:each="l : ${lessons}">
+                    <div><strong th:text="${l.title}">Йога</strong> — <span th:text="${l.trainerName}">Тренер</span></div>
+                    <div class="small text-muted mb-2" th:text="${l.dateLabel}">01.12.2026 10:00</div>
+                    <form method="post" th:action="@{/account/reviews}">
+                        <input type="hidden" name="kind" th:value="${l.kind}">
+                        <input type="hidden" name="lessonId" th:value="${l.id}">
+                        <div class="d-flex gap-3 mb-2" role="radiogroup">
+                            <label th:each="i : ${#numbers.sequence(1, 5)}" class="form-check-label">
+                                <input type="radio" name="rating" th:value="${i}" required> <span th:text="${i} + ' ★'">5 ★</span></label>
+                        </div>
+                        <textarea class="form-control mb-2" name="text" rows="3" maxlength="1000" th:placeholder="#{review.text.hint}"></textarea>
+                        <button class="btn btn-peach btn-sm" type="submit" th:text="#{review.send}">Отправить на модерацию</button>
+                    </form>
+                </div>
+                <div class="notice" th:if="${lessons.isEmpty()}"><span th:text="#{review.empty.lessons}">Нет посещённых занятий</span></div>
+            </div>
+            <div class="col-lg-6">
+                <h2 class="h5 mb-3" th:text="#{review.mine}">Мои отзывы</h2>
+                <div class="ab-card mb-3" th:each="r : ${mine}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong th:text="${r.trainerName}">Тренер</strong>
+                        <span class="status-pill" th:classappend="'status-' + ${r.status}" th:text="#{|review.status.${r.status}|}">Ожидает</span>
+                    </div>
+                    <span th:replace="~{fragments-cabinet :: stars(${r.rating})}"></span>
+                    <div class="mt-1" th:if="${r.text != null}" th:text="${r.text}">Текст</div>
+                    <div class="small text-muted mt-1" th:text="${r.dateLabel}">01.12.2026</div>
+                    <div class="small mt-1" th:if="${r.moderationNote != null}">
+                        <strong th:text="#{review.note}">Комментарий администратора</strong>: <span th:text="${r.moderationNote}">Текст</span></div>
+                </div>
+                <div class="notice" th:if="${mine.isEmpty()}"><span th:text="#{review.empty.mine}">Отзывов пока нет</span></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
