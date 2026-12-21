@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{sandbox.title})}"></head>
+<body>
+<!-- Имитация страницы внешней платёжной системы: без навигации сайта, как у настоящего провайдера -->
+<main class="section">
+    <div class="container" style="max-width: 520px;">
+        <div class="ab-card">
+            <div class="small text-muted mb-1"><i class="bi bi-credit-card-2-front"></i> <span th:text="#{sandbox.provider}">Платёжная система</span></div>
+            <h1 class="h4" th:text="#{sandbox.title}">Оплата</h1>
+            <div class="notice small my-3"><span th:text="#{sandbox.note}">Тестовый режим.</span></div>
+            <div class="summary-line"><span th:text="#{payment.item}">Что оплачивается</span><strong th:text="${pay.description}">Пакет 8 занятий</strong></div>
+            <div class="summary-line total"><span th:text="#{buy.total}">К оплате</span>
+                <span th:text="${#numbers.formatDecimal(pay.amount, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{prices.currency}">3 150 сом</span></div>
+            <form method="post" th:action="@{/sandbox-pay/{ref}(ref=${pay.ref})}" class="d-grid gap-2 mt-3">
+                <button class="btn btn-peach" type="submit" name="outcome" value="PAID" th:text="#{sandbox.pay}">Оплатить</button>
+                <button class="btn btn-outline-ink" type="submit" name="outcome" value="FAILED" th:text="#{sandbox.fail}">Имитировать ошибку оплаты</button>
+            </form>
+            <a class="d-block text-center small mt-3" th:href="@{/payments/{ref}(ref=${pay.ref})}" th:text="#{sandbox.leave}">Вернуться на сайт без оплаты</a>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
