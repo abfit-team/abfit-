@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{account.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+
+<header class="page-head">
+    <div class="container">
+        <h1 th:text="#{account.hello(${#authentication.principal.fullName})}">Здравствуйте!</h1>
+        <p>
+            <span th:text="#{account.role}">Роль</span>:
+            <strong th:text="#{|role.${#authentication.principal.role}|}">Клиент</strong>
+        </p>
+    </div>
+</header>
+
+<th:block sec:authorize="hasRole('CLIENT')"><div th:replace="~{fragments-cabinet :: clientNav('home')}"></div></th:block>
+<main class="section">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Клиент: абонементы и ближайшие занятия -->
+            <th:block sec:authorize="hasRole('CLIENT')">
+            <div class="col-lg-6"><div class="ab-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0" th:text="#{client.nav.memberships}">Абонементы</h2>
+                    <a class="small" th:href="@{/account/memberships}" th:text="#{client.all}">Все</a>
+                </div>
+                <div class="summary-line" th:each="t : ${tickets}">
+                    <strong th:text="${t.name}">Пакет</strong>
+                    <span th:if="${t.kind.name() != 'UNLIMITED'}" th:text="#{ticket.remaining(${t.remaining}, ${t.total})}">5 из 8</span>
+                    <span th:if="${t.kind.name() == 'UNLIMITED'}" th:text="#{ticket.until(${t.expiresLabel})}">до …</span>
+                </div>
+                <p class="text-muted mb-2" th:if="${tickets.isEmpty()}" th:text="#{client.memberships.empty}">Абонементов нет.</p>
+                <a class="btn btn-peach btn-sm mt-2" th:href="@{/prices}" th:text="#{client.memberships.buy}">Купить абонемент</a>
+            </div></div>
+            <div class="col-lg-6"><div class="ab-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0" th:text="#{client.nav.schedule}">Моё расписание</h2>
+                    <a class="small" th:href="@{/account/schedule}" th:text="#{client.all}">Все</a>
+                </div>
+                <div class="summary-line" th:each="b : ${nextBookings}">
+                    <span><strong th:text="${b.dateLabel}">Пт</strong> <span th:text="${b.timeLabel}">18:00</span></span>
+                    <span th:text="${b.typeName}">Йога</span>
+                </div>
+                <p class="text-muted mb-2" th:if="${nextBookings.isEmpty()}" th:text="#{client.schedule.empty}">Записей нет.</p>
+                <a class="btn btn-outline-ink btn-sm mt-2" th:href="@{/schedule}" th:text="#{nav.schedule}">Расписание</a>
+            </div></div>
+            <div class="col-lg-6"><div class="ab-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0" th:text="#{client.nav.personal}">Персональные</h2>
+                    <a class="small" th:href="@{/account/personal}" th:text="#{client.all}">Все</a>
+                </div>
+                <div class="summary-line" th:each="r : ${personal}">
+                    <span><strong th:text="${r.dateLabel}">Пт</strong> <span th:text="${r.timeLabel}">15:00</span> · <span th:text="${r.trainerName}">Тренер</span></span>
+                    <span th:replace="~{fragments-cabinet :: personalStatus(${r.status})}"></span>
+                </div>
+                <p class="text-muted mb-2" th:if="${personal.isEmpty()}" th:text="#{client.personal.empty}">Запросов нет.</p>
+                <a class="btn btn-outline-ink btn-sm mt-2" th:href="@{/trainers}" th:text="#{client.personal.new}">Запросить тренировку</a>
+            </div></div>
+            <div class="col-lg-6"><div class="ab-card">
+                <h2 class="h5" th:text="#{goal.title}">Цель тренировок</h2>
+                <p class="text-muted small" th:text="#{goal.hint}">Её увидит тренер.</p>
+                <form method="post" th:action="@{/account/goal}" class="d-flex gap-2 flex-wrap">
+                    <input class="form-control flex-grow-1" style="min-width: 220px; width: auto" type="text" name="goal" maxlength="200"
+                           th:value="${goal}" th:placeholder="#{goal.placeholder}">
+                    <button class="btn btn-peach btn-sm" type="submit" th:text="#{admin.form.save}">Сохранить</button>
+                </form>
+            </div></div>
+            </th:block>
+
+            <!-- Тренер и администратор: вход в свои разделы -->
+            <div class="col-lg-6" sec:authorize="hasRole('TRAINER')"><div class="ab-card">
+                <h2 class="h5" th:text="#{nav.trainerCabinet}">Кабинет тренера</h2>
+                <p class="text-muted" th:text="#{account.trainerHint}">Занятия и профиль.</p>
+                <a class="btn btn-peach btn-sm" th:href="@{/trainer}" th:text="#{account.open}">Открыть</a>
+            </div></div>
+            <div class="col-lg-6" sec:authorize="hasRole('ADMIN')"><div class="ab-card">
+                <h2 class="h5" th:text="#{nav.admin}">Админ-панель</h2>
+                <p class="text-muted" th:text="#{account.adminHint}">Заявки, пользователи, расписание, цены.</p>
+                <a class="btn btn-peach btn-sm" th:href="@{/admin}" th:text="#{account.open}">Открыть</a>
+            </div></div>
+
+            <!-- Заявка тренера -->
+            <div class="col-lg-6" th:if="${trainerApp != null}">
+                <div class="ab-card">
+                    <h2 class="h5 mb-3" th:text="#{account.application}">Заявка тренера</h2>
+                    <p><span class="status-pill" th:classappend="'status-' + ${trainerApp.status}"
+                              th:text="#{|application.status.${trainerApp.status}|}">Ожидает</span></p>
+                    <p class="mb-1"><strong th:text="${trainerApp.specialization}">Специализация</strong>,
+                        <span th:text="#{trainer.experience(${trainerApp.experienceYears})}">Стаж</span></p>
+                    <p class="text-muted small mb-1"><span th:text="#{account.application.date}">Подана</span>:
+                        <span th:text="${appliedAt}">01.11.2026</span></p>
+                    <p class="text-danger small mb-0" th:if="${trainerApp.rejectReason != null}">
+                        <span th:text="#{account.application.reason}">Причина</span>:
+                        <span th:text="${trainerApp.rejectReason}">Причина</span></p>
+                    <p class="small text-muted mt-2 mb-0" th:if="${trainerApp.status.name() == 'APPROVED'}" th:text="#{account.relogin}">Войдите заново.</p>
+                </div>
+            </div>
+            <div class="col-lg-6" th:if="${canApply != null and canApply}">
+                <div class="ab-card">
+                    <h2 class="h5" th:text="#{apply.title}">Стать тренером</h2>
+                    <p class="text-muted" th:text="#{apply.lead}">Подайте заявку.</p>
+                    <a class="btn btn-outline-ink btn-sm" th:href="@{/account/trainer-application}" th:text="#{apply.open}">Подать заявку</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
